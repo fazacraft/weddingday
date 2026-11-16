@@ -81,7 +81,7 @@ export function WishForm({ submitWish, submitting, error }: WishFormProps) {
 
       <div className="flex justify-center mt-2">
         <Button type="submit" disabled={submitting}>
-          {submitting ? t("Yuborilmoqda...") : t("Tilak qoldiring")}
+          {submitting ? t("Yuborilmoqda...") : t("Tilak qoldirish")}
         </Button>
       </div>
     </motion.form>

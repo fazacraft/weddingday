@@ -97,7 +97,7 @@ export function EventDetailsSection() {
               )}
               {wedding.dressCode && (
                 <DetailRow
-                  label={t("Kiyim kodi")}
+                  label={t("Dress-kod")}
                   value={t(wedding.dressCode)}
                   index={4}
                 />
@@ -147,7 +147,8 @@ export function EventDetailsSection() {
                     onClick={() => window.open(wedding.googleMapUrl, "_blank", "noopener")}
                   >
                     <MapPinIcon className="mr-2 w-4 h-4 shrink-0" />
-                    Google Maps
+                    {/* Brend nomi kirillga o'girilmaydi ("Гоогле" bo'lib qoladi) */}
+                    Google {t("xarita")}
                   </Button>
                 )}
                 {wedding.yandexMapUrl && (
@@ -156,7 +157,7 @@ export function EventDetailsSection() {
                     onClick={() => window.open(wedding.yandexMapUrl, "_blank", "noopener")}
                   >
                     <MapPinIcon className="mr-2 w-4 h-4 shrink-0" />
-                    Yandex Maps
+                    Yandex {t("xarita")}
                   </Button>
                 )}
               </motion.div>

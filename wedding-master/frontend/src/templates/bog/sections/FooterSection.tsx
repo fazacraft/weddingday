@@ -13,7 +13,7 @@ export function FooterSection() {
       <Container>
         <FadeUp delay={0}>
           <p className="font-body text-xs tracking-[0.3em] uppercase text-forest/50 mb-4">
-            {t("Biz siz bilan nishonlashni sabrsizlik bilan kutmoqdamiz")}
+            {t("Sizni intizorlik bilan kutamiz")}
           </p>
         </FadeUp>
 
@@ -24,7 +24,7 @@ export function FooterSection() {
         </FadeUp>
 
         <motion.div
-          className="mx-auto mb-8 w-fit"
+          className="mx-auto w-fit"
           initial={{ opacity: 0, scale: 0 }}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true, margin: '-50px' }}
@@ -32,12 +32,6 @@ export function FooterSection() {
         >
           <Ornament size="md" />
         </motion.div>
-
-        <FadeUp delay={0.45}>
-          <p className="font-body text-xs text-charcoal/30 tracking-widest uppercase">
-            © {new Date().getFullYear()} — {t("Barcha huquqlar himoyalangan")}
-          </p>
-        </FadeUp>
       </Container>
     </footer>
   );

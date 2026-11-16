@@ -5,34 +5,34 @@ import { PhoneFrame } from "../platform/PhoneFrame";
 import { TemplateThumb } from "../platform/TemplateThumb";
 import { Eyebrow, PLink } from "../platform/ui";
 import { TEMPLATE_LIST } from "../templates/registry";
-import { PAYMENT_PRICE, SITE_DOMAIN, SITE_NAME, SUPPORT_BOT } from "../lib/site";
+import { PAYMENT_PRICE, SITE_DOMAIN, SUPPORT_BOT } from "../lib/site";
 import { withBase } from "../lib/base";
 import { ShowcaseGrid, useShowcase } from "../platform/Showcase";
 
-const COUNT_WORDS = ["", "Bir", "Ikki", "Uch", "To'rt", "Besh", "Olti", "Yetti", "Sakkiz"];
-/** Shablonlar soni o'zgarsa sarlavha o'zi yangilanadi: "To'rt xil kayfiyat" */
-const TEMPLATES_HEADING = `${COUNT_WORDS[TEMPLATE_LIST.length] ?? TEMPLATE_LIST.length} xil kayfiyat`;
+const COUNT_WORDS = ["", "Bitta", "Ikkita", "Uchta", "To'rtta", "Beshta", "Oltita", "Yettita", "Sakkizta"];
+/** Shablonlar soni o'zgarsa sarlavha o'zi yangilanadi: "To'rtta shablon" */
+const TEMPLATES_HEADING = `${COUNT_WORDS[TEMPLATE_LIST.length] ?? `${TEMPLATE_LIST.length} ta`} shablon`;
 
 const STEPS = [
   { n: "01", title: "Shablonni tanlang", text: "Har bir shablonni oldindan mehmon ko'zi bilan jonli ko'rib chiqing." },
   { n: "02", title: "Ma'lumotlarni kiriting", text: "Ismlar, sana, to'yxona, dastur, rasm va musiqa. Hammasi o'ng tomonda jonli ko'rinadi." },
-  { n: "03", title: "To'lovni qiling", text: `Narxi ${PAYMENT_PRICE}. Kartaga o'tkazasiz va chekni shu saytga yuklaysiz — tekshirilgach taklifnoma faollashtiriladi.` },
-  { n: "04", title: "Havolani yuboring", text: `${SITE_DOMAIN}/sizning-ismingiz — Telegram, Instagram yoki QR kod orqali mehmonlarga.` },
+  { n: "03", title: "To'lovni qiling", text: `Narxi ${PAYMENT_PRICE}. Kartaga o'tkazib, chekni shu saytga yuklaysiz. Chek tekshirilgach taklifnoma faollashtiriladi.` },
+  { n: "04", title: "Havolani yuboring", text: `Mehmonlarga ${SITE_DOMAIN}/sizning-ismingiz havolasini Telegram, Instagram yoki QR kod orqali yuborasiz.` },
 ];
 
 const FEATURES = [
-  { icon: "🔗", title: "Shaxsiy havola", text: "Har bir juftlik o'z manzilini oladi. Band yoki bo'shligini darhol ko'rsatamiz." },
-  { icon: "💌", title: "Mehmon ismi bilan", text: "Havolaga ?name=Akmal qo'shsangiz, taklifnoma mehmonga ismi bilan murojaat qiladi." },
-  { icon: "✅", title: "Kelaman / kelolmayman", text: "Mehmonlar javob beradi, siz kabinetda nechta odam kelishini ko'rasiz." },
-  { icon: "🕊️", title: "Tilaklar devori", text: "Tabriklar real vaqtda paydo bo'ladi. Keraksizini kabinetdan o'chirasiz." },
-  { icon: "📍", title: "Xarita va sanoq", text: "Google va Yandex xarita tugmalari, to'ygacha qolgan kun-soatlar." },
-  { icon: "🎶", title: "Musiqa va rasm", text: "O'z qo'shig'ingiz va suratingizni yuklang yoki shablonnikini qoldiring." },
+  { title: "Shaxsiy havola", text: "Har bir juftlik o'z manzilini oladi. Band yoki bo'shligini darhol ko'rsatamiz." },
+  { title: "Mehmon ismi bilan", text: "Havolaga ?name=Akmal qo'shsangiz, taklifnoma mehmonga ismi bilan murojaat qiladi." },
+  { title: "Kelaman / kelolmayman", text: "Mehmonlar javob beradi, siz kabinetda nechta odam kelishini ko'rasiz." },
+  { title: "Tilaklar devori", text: "Tabriklar real vaqtda paydo bo'ladi. Keraksizini kabinetdan o'chirasiz." },
+  { title: "Xarita va sanoq", text: "Google va Yandex xarita tugmalari, to'ygacha qolgan kun-soatlar." },
+  { title: "Musiqa va rasm", text: "O'z qo'shig'ingiz va suratingizni yuklang yoki shablonnikini qoldiring." },
 ];
 
 const FAQ = [
   {
     q: "To'lov qanday qilinadi?",
-    a: `Narxi ${PAYMENT_PRICE}, bir taklifnoma uchun bir marta to'lanadi. Taklifnomani to'ldirib "Nashr qilish"ni bosgach, kabinetingizda karta raqami chiqadi. Summani o'tkazib, chekni (rasm yoki PDF) shu yerga yuklaysiz — tekshirilgach havolangiz faollashtiriladi. Telegram shart emas.`,
+    a: `Narxi ${PAYMENT_PRICE}, bir taklifnoma uchun bir marta to'lanadi. Taklifnomani to'ldirib "Nashr qilish"ni bosgach, kabinetingizda karta raqami chiqadi. Summani o'tkazib, chekni (rasm yoki PDF) shu yerga yuklaysiz. Chek tekshirilgach havolangiz faollashtiriladi. Telegram shart emas.`,
   },
   {
     q: "To'lovdan oldin ko'rib chiqsa bo'ladimi?",
@@ -44,7 +44,7 @@ const FAQ = [
   },
   {
     q: "Ro'yxatdan o'tmasdan boshlasa bo'ladimi?",
-    a: "Ha. Wizard'ni to'ldirib, natijani ko'rib chiqasiz. Faqat nashr qilish paytida email bilan kirish so'raladi — qoralamangiz yo'qolmaydi.",
+    a: "Ha. Taklifnomani to'ldirib, natijani ko'rib chiqasiz. Kirish faqat nashr qilish paytida so'raladi, qoralamangiz yo'qolmaydi.",
   },
   {
     q: "Mehmon ismini qanday qo'shaman?",
@@ -59,19 +59,17 @@ export function LandingPage() {
 
       {/* ── Hero ── */}
       <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute -top-40 right-[-10%] h-[520px] w-[520px] rounded-full bg-rose/[0.06] blur-3xl" />
         <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 pb-20 pt-12 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pt-20">
           <div>
             <Eyebrow>Onlayn to'y taklifnomasi</Eyebrow>
             <h1 className="mt-4 font-display text-[44px] font-semibold leading-[1.02] tracking-tight text-ink sm:text-6xl lg:text-[68px]">
               To'yingizga munosib
               <br />
-              taklifnoma —{" "}
-              <em className="font-medium text-rose">bir havolada.</em>
+              taklifnoma bitta havolada.
             </h1>
             <p className="mt-6 max-w-lg text-[17px] leading-relaxed text-ink/60">
-              Shablonni tanlang, ismlar va sanani kiriting — 3 daqiqada mehmonlaringiz uchun shaxsiy
-              taklifnoma sayti tayyor. Javoblar va tilaklar bitta kabinetda.
+              Shablonni tanlaysiz, ismlar va sanani kiritasiz, mehmonlarga esa bitta havola yuborasiz.
+              Ularning javoblari va tilaklari kabinetingizda yig'iladi.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <PLink to="/yaratish" size="lg">
@@ -83,8 +81,7 @@ export function LandingPage() {
               </a>
             </div>
 
-            <div className="mt-10 inline-flex items-center gap-3 rounded-full border border-ink/10 bg-white py-2 pl-2 pr-5 shadow-sm">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-sand text-sm">🔗</span>
+            <div className="mt-10 inline-flex items-center rounded-full border border-ink/10 bg-white px-5 py-2 shadow-sm">
               <span className="font-mono text-[13px] text-ink/50 sm:text-sm">
                 {SITE_DOMAIN}/<span className="font-semibold text-ink">mirodil-jasmina</span>
               </span>
@@ -119,9 +116,8 @@ export function LandingPage() {
       {/* ── Qanday ishlaydi ── */}
       <section id="qanday" className="scroll-mt-20 border-y border-ink/5 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <Eyebrow>Qanday ishlaydi</Eyebrow>
-          <h2 className="mt-3 max-w-xl font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl">
-            To'rt qadam — va taklifnomangiz mehmonlarda.
+          <h2 className="max-w-xl font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl">
+            Qanday ishlaydi
           </h2>
           <div className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-ink/10 bg-ink/10 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((s) => (
@@ -139,12 +135,9 @@ export function LandingPage() {
       <section id="shablonlar" className="scroll-mt-20">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <Eyebrow>Shablonlar</Eyebrow>
-              <h2 className="mt-3 font-display text-4xl font-semibold text-ink sm:text-5xl">{TEMPLATES_HEADING}</h2>
-            </div>
+            <h2 className="font-display text-4xl font-semibold text-ink sm:text-5xl">{TEMPLATES_HEADING}</h2>
             <p className="max-w-sm text-sm leading-relaxed text-ink/55">
-              Har bir shablonni mehmon ko'zi bilan oching — musiqa, animatsiya va barcha bo'limlar bilan.
+              Har bir shablonni mehmon ko'radigan holida ochib ko'ring: musiqasi, animatsiyasi va barcha bo'limlari bilan.
             </p>
           </div>
 
@@ -191,41 +184,38 @@ export function LandingPage() {
       {/* ── Imkoniyatlar ── */}
       <section className="bg-ink text-ivory">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold">Ichida nimalar bor</p>
-          <h2 className="mt-3 max-w-xl font-display text-4xl font-semibold leading-tight sm:text-5xl">
-            Mehmonga chiroyli, sizga qulay.
+          <h2 className="max-w-xl font-display text-4xl font-semibold leading-tight sm:text-5xl">
+            Taklifnoma ichida nimalar bor
           </h2>
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Ikonka va kartochkasiz oddiy ro'yxat: har qator ingichka chiziq bilan ajratilgan */}
+          <dl className="mt-10 grid gap-x-14 sm:grid-cols-2">
             {FEATURES.map((f) => (
-              <div key={f.title} className="rounded-3xl border border-ivory/10 bg-ivory/[0.03] p-6">
-                <span className="text-2xl">{f.icon}</span>
-                <h3 className="mt-4 text-base font-bold">{f.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ivory/55">{f.text}</p>
+              <div key={f.title} className="border-t border-ivory/15 py-6">
+                <dt className="font-display text-2xl font-semibold">{f.title}</dt>
+                <dd className="mt-2 max-w-md text-[15px] leading-relaxed text-ivory/60">{f.text}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
       </section>
 
-      {/* ── Savollar ── */}
       {/* ── To'lov ── */}
       <section id="tolov" className="scroll-mt-20 px-4 pt-20 sm:px-6">
         <div className="mx-auto grid max-w-6xl items-center gap-8 rounded-[2rem] border border-ink/10 bg-white p-7 sm:p-10 lg:grid-cols-[1.2fr_1fr]">
           <div>
-            <Eyebrow>To'lov</Eyebrow>
-            <h2 className="mt-3 font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl">
+            <h2 className="font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl">
               To'lov saytning o'zida
             </h2>
             <ol className="mt-6 flex flex-col gap-3 text-[15px] leading-relaxed text-ink/70">
               <li>Narxi: <b className="text-ink">{PAYMENT_PRICE}</b>, bir taklifnoma uchun bir marta.</li>
               <li><b className="text-ink">1.</b> Taklifnomani to'ldirib, "Nashr qilish"ni bosing.</li>
               <li><b className="text-ink">2.</b> Kabinetingizda chiqqan kartaga summani o'tkazing.</li>
-              <li><b className="text-ink">3.</b> Chekni (rasm yoki PDF) shu sahifaga yuklang — <b className="text-ink">bu majburiy</b>.</li>
+              <li><b className="text-ink">3.</b> Chekni (rasm yoki PDF) shu sahifaga yuklang. <b className="text-ink">Bu majburiy</b>.</li>
               <li><b className="text-ink">4.</b> Chek tekshirilgach taklifnoma faollashtiriladi va havola kabinetingizda paydo bo'ladi.</li>
             </ol>
           </div>
           <div className="flex flex-col items-start gap-3 rounded-3xl bg-sand/50 p-6 lg:items-center lg:text-center">
-            <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#229ED9] text-2xl text-white">✈</span>
+            <TelegramLogo className="h-14 w-14" />
             <p className="font-display text-2xl font-semibold text-ink">@{SUPPORT_BOT}</p>
             <p className="text-sm text-ink/55">Savol bo'lsa, yozing</p>
             <a
@@ -242,10 +232,9 @@ export function LandingPage() {
 
       <section id="savollar" className="scroll-mt-20">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[0.8fr_1.2fr]">
-          <div>
-            <Eyebrow>Savollar</Eyebrow>
-            <h2 className="mt-3 font-display text-4xl font-semibold text-ink sm:text-5xl">Ko'p so'raladi</h2>
-          </div>
+          <h2 className="font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl">
+            Ko'p so'raladigan savollar
+          </h2>
           <div className="divide-y divide-ink/10 border-y border-ink/10">
             {FAQ.map((f) => (
               <details key={f.q} className="group py-5">
@@ -268,10 +257,10 @@ export function LandingPage() {
           <img src={withBase("/templates/anor/pomegranate-vine.svg")} alt="" className="pointer-events-none absolute -left-10 top-1/2 h-[140%] -translate-y-1/2 opacity-10 invert" />
           <img src={withBase("/templates/anor/pomegranate-vine.svg")} alt="" className="pointer-events-none absolute -right-10 top-1/2 h-[140%] -translate-y-1/2 -scale-x-100 opacity-10 invert" />
           <h2 className="relative font-display text-4xl font-semibold leading-tight sm:text-5xl">
-            Havolangiz 3 daqiqada tayyor.
+            Avval to'ldirib ko'ring, to'lov keyin.
           </h2>
           <p className="relative mx-auto mt-4 max-w-md text-ivory/75">
-            {SITE_NAME} bilan mehmonlaringiz taklifnomani telefonida ochadi, xaritani bosadi va tilak qoldiradi.
+            Ro'yxatdan o'tmasdan boshlaysiz. Natija yoqsa, nashr qilasiz.
           </p>
           <Link
             to="/yaratish"
@@ -284,6 +273,19 @@ export function LandingPage() {
 
       <SiteFooter />
     </div>
+  );
+}
+
+/** Telegram'ning rasmiy belgisi (ko'k doira ichida oq qog'oz samolyot). */
+function TelegramLogo({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} role="img" aria-label="Telegram">
+      <circle cx="12" cy="12" r="12" fill="#229ED9" />
+      <path
+        fill="#fff"
+        d="M16.906 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"
+      />
+    </svg>
   );
 }
 
@@ -300,8 +302,8 @@ function ShowcaseSection() {
             <h2 className="mt-3 font-display text-4xl font-semibold text-ink sm:text-5xl">Beluga arts</h2>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-ink/55">
-            Juftliklar biz bilan yaratgan haqiqiy taklifnomalar. Istalganini oching va mehmon ko'zi bilan ko'ring — sizniki
-            ham shunday bo'ladi.
+            Juftliklar biz bilan yaratgan haqiqiy taklifnomalar. Istalganini ochib, mehmon ko'radigan holida ko'ring.
+            Sizniki ham shunday bo'ladi.
           </p>
         </div>
         <div className="mt-12">

@@ -439,7 +439,7 @@ export default function KuzTemplate() {
               ))}
             </div>
             <p className="countdown-message">
-              {left.done ? "Bugun aynan o'sha kun. Sizni kutamiz!" : "Har bir lahzani intiqlik bilan sanayapmiz"}
+              {left.done ? "Bugun aynan o'sha kun. Sizni kutamiz!" : "Sizni intiqlik bilan kutamiz"}
             </p>
           </section>
 

@@ -201,7 +201,8 @@ export default function OsmonTemplate() {
             )}
             <p className="hero-eyebrow">{data.eventTitle || "To'y kuni"}</p>
             <h1 className="hero-names">{coupleNames}</h1>
-            <p className="hero-sub">Turmush qurishmoqda!</p>
+            {/* Tadbir turi har xil (sunnat to'yi, qiz bazmi...) — matn hammasiga mos bo'lishi kerak */}
+            <p className="hero-sub">Sizni taklif etamiz</p>
             {parts && (
               <p className="hero-date">
                 {parts.label} · {data.time}
@@ -241,7 +242,7 @@ export default function OsmonTemplate() {
         {data.features.gift && data.cardNumber && <OsmonGift />}
 
         <section className="band invited" aria-label="To'y sanasi">
-          <h2 className="script-title reveal">Siz taklif qilingansiz!</h2>
+          <h2 className="script-title reveal">Bu kunni belgilab qo'ying</h2>
           {parts && <ScratchDate label={parts.label} weekday={parts.weekday} time={data.time} />}
           <OsmonCountdown iso={weddingAt} />
         </section>
@@ -310,7 +311,7 @@ export default function OsmonTemplate() {
         <footer className="footer">
           <DoodleHeart className="footer-heart reveal" />
           <p className="footer-names reveal">{coupleNames}</p>
-          <p className="footer-note reveal">Sizni ko'rishni umid qilamiz!</p>
+          <p className="footer-note reveal">Sizni kutib qolamiz!</p>
           {parts && <p className="footer-date reveal">{parts.label}</p>}
         </footer>
       </main>
@@ -541,7 +542,7 @@ function OsmonRsvp() {
   return (
     <section className="band rsvp" aria-label="Javobingiz">
       <GoldSeal className="rsvp-seal reveal" />
-      <h2 className="script-title reveal">Qatnashishingizni tasdiqlang</h2>
+      <h2 className="script-title reveal">Kelasizmi?</h2>
       {sent ? (
         <div className="reveal visible">
           <p className="thanks">Rahmat!</p>
@@ -552,7 +553,7 @@ function OsmonRsvp() {
         </div>
       ) : (
         <>
-          <p className="muted reveal">Quvonchli tantanaga tayyorgarlik ko'rishimiz uchun qatnashishingizni tasdiqlang.</p>
+          <p className="muted reveal">Tayyorgarlik ko'rishimiz uchun javobingizni bildiring.</p>
           <form className="form reveal" onSubmit={onSubmit}>
             <input
               className="input"

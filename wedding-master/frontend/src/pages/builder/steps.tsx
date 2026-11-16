@@ -180,7 +180,7 @@ export function DetailsStep({ data, update }: StepProps) {
         )}
       </div>
 
-      <Field label="Kiyim kodi" placeholder="Milliy kiyim" value={data.dressCode} onChange={(e) => update({ dressCode: e.target.value })} optional />
+      <Field label="Dress-kod" placeholder="Milliy kiyim" value={data.dressCode} onChange={(e) => update({ dressCode: e.target.value })} optional />
     </div>
   );
 }

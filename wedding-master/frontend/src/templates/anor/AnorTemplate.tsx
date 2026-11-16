@@ -256,10 +256,10 @@ export default function AnorTemplate() {
             {(data.yandexMapUrl || data.googleMapUrl) && (
               <div className="map-links">
                 {data.yandexMapUrl && (
-                  <a className="map-link" href={data.yandexMapUrl} target="_blank" rel="noopener noreferrer">Yandex xaritasi</a>
+                  <a className="map-link" href={data.yandexMapUrl} target="_blank" rel="noopener noreferrer">Yandex xarita</a>
                 )}
                 {data.googleMapUrl && (
-                  <a className="map-link" href={data.googleMapUrl} target="_blank" rel="noopener noreferrer">Google Maps</a>
+                  <a className="map-link" href={data.googleMapUrl} target="_blank" rel="noopener noreferrer">Google xarita</a>
                 )}
               </div>
             )}
@@ -267,7 +267,7 @@ export default function AnorTemplate() {
 
           <section className="paper-card countdown-section reveal" aria-label="Orqaga sanoq">
             <img className="card-sprig card-sprig--bottom-left" src={`${IMG}/flower.png`} alt="" aria-hidden="true" />
-            <h2 className="card-title">Har lahzani sanayapmiz</h2>
+            <h2 className="card-title">To'yga qadar</h2>
             <div className="countdown" role="timer">
               {[
                 [left.days, "Kun"],
