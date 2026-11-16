@@ -13,6 +13,7 @@ import {
   listInvitationRsvps,
   uploadReceipt,
 } from '../controllers/invitationsController';
+import { createVideo, getVideo, serveVideo } from '../controllers/videoController';
 import { GALLERY_MAX, SELECTABLE_TEMPLATE_KEYS, TEMPLATE_KEYS } from '../models/Invitation';
 import { handleValidation } from '../middleware/validate';
 import { requireAuth } from '../middleware/auth';
@@ -67,6 +68,8 @@ function invitationRules(partial: boolean) {
 }
 
 router.get('/slug/:slug', checkSlug);
+// Tayyor video fayli — havolasini bilgan kishi oladi (Telegram'ga ulashish uchun)
+router.get('/video/:name', serveVideo);
 
 router.use(requireAuth);
 
@@ -79,5 +82,7 @@ router.post('/:id/receipt', acceptReceipt, uploadReceipt);
 router.get('/:id/wishes', listInvitationWishes);
 router.delete('/:id/wishes/:wishId', deleteInvitationWish);
 router.get('/:id/rsvps', listInvitationRsvps);
+router.get('/:id/video', getVideo);
+router.post('/:id/video', createVideo);
 
 export default router;

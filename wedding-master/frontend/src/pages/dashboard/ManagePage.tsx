@@ -10,6 +10,7 @@ import { TemplateThumb } from "../../platform/TemplateThumb";
 import { Notice, PButton, PLink, Spinner } from "../../platform/ui";
 import { CopyButton, StatusBadge, daysUntil, formatDate, formatDateTime, linkVisible } from "./shared";
 import { withBase } from "../../lib/base";
+import { VideoCard } from "./VideoCard";
 
 type Tab = "umumiy" | "mehmonlar" | "tilaklar" | "ulashish";
 
@@ -134,6 +135,13 @@ export function ManagePage() {
               <span className="min-w-0 flex-1 truncate font-mono text-sm">{inviteLabel(inv.slug)}</span>
               <CopyButton text={url} />
             </div>
+            <button
+              type="button"
+              onClick={() => setTab("ulashish")}
+              className="mt-3 text-sm font-semibold text-ivory/90 underline underline-offset-4 hover:text-ivory"
+            >
+              Video taklifnomani yuklab olish →
+            </button>
           </div>
         )}
 
@@ -571,6 +579,7 @@ function ShareTab({ inv }: { inv: OwnedInvitation }) {
           </div>
         </section>
 
+        <VideoCard inv={inv} />
       </div>
 
       <section className="flex flex-col items-center rounded-3xl border border-ink/10 bg-white p-6 text-center">

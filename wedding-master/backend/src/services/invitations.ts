@@ -5,6 +5,7 @@ import { deleteUploads } from '../storage';
 import { deleteReceiptFile } from './receipts';
 import { libraryMedia } from './musicLibrary';
 import { templateMedia } from './templateSettings';
+import { deleteVideos } from './video';
 
 /**
  * Taklifnomani butunlay o'chiradi: tilaklar, javoblar va yuklangan rasm/musiqa
@@ -15,6 +16,7 @@ import { templateMedia } from './templateSettings';
 export async function removeInvitation(inv: IInvitation): Promise<void> {
   const media = invitationMedia(inv);
   await deleteReceiptFile(inv.receipt?.filename);
+  await deleteVideos(String(inv._id)).catch(() => {});
   await Promise.all([
     Wish.deleteMany({ invitation: inv._id }),
     Rsvp.deleteMany({ invitation: inv._id }),

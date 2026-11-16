@@ -26,6 +26,8 @@ COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules node_modules
 COPY --from=build /app/backend/package.json backend/
 COPY --from=build /app/backend/dist backend/dist
+# Video taklifnoma uchun shriftlar va shablon bezaklari (src/video)
+COPY --from=build /app/backend/assets backend/assets
 COPY --from=build /app/frontend/dist frontend/dist
 # Yuklangan fayllar (GridFS) va ularning kichraytirilgan variantlari uchun disk keshi;
 # docker-compose'da volume — deploy'lar orasida saqlanadi
