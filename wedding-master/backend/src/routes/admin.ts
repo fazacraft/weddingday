@@ -16,7 +16,7 @@ import {
 import { requireAdmin } from '../middleware/auth';
 import { adminLogin } from '../controllers/adminAuthController';
 import { adminCreateTrack, adminDeleteTrack, adminListMusic, adminTrimTrack, adminUpdateTrack } from '../controllers/musicController';
-import { setFeatured, setShowcaseHidden } from '../controllers/showcaseController';
+import { setFeatured, setShowcaseHidden, setShowcasePhoto } from '../controllers/showcaseController';
 import { saveTemplateSettings } from '../controllers/templateSettingsController';
 
 const router = Router();
@@ -33,6 +33,7 @@ router.post('/invitations/:id/review', reviewInvitation);
 router.get('/invitations/:id/receipt', getReceipt);
 router.patch('/invitations/:id/featured', setFeatured);
 router.patch('/invitations/:id/showcase', setShowcaseHidden);
+router.patch('/invitations/:id/showcase-photo', setShowcasePhoto);
 router.delete('/invitations/:id', deleteInvitation);
 router.get('/wishes', listWishes);
 router.patch('/wishes/:id', setWishHidden);

@@ -10,7 +10,7 @@ export interface ShowcaseItem {
   eventTitle: string;
   date: string;
   venueName: string;
-  /** Kartochka rasmi (/uploads/…); bo'lmasa shablon miniatyurasi chiziladi */
+  /** Kartochka rasmi (/uploads/…): admin tanlagani, bo'lmasa taklifnomaning o'zinikidan; bo'sh bo'lsa shablon miniatyurasi chiziladi */
   photo: string;
 }
 
@@ -32,7 +32,7 @@ export async function getShowcase(): Promise<ShowcaseItem[]> {
   })
     .sort({ featured: -1, featuredAt: -1, createdAt: -1 })
     .limit(MAX_ITEMS)
-    .select('slug template groomName brideName eventTitle date venueName coverPhoto couplePhoto gallery')
+    .select('slug template groomName brideName eventTitle date venueName coverPhoto couplePhoto gallery showcasePhoto')
     .lean();
   const items = list.map((inv) => ({
     slug: inv.slug,
@@ -42,7 +42,7 @@ export async function getShowcase(): Promise<ShowcaseItem[]> {
     eventTitle: inv.eventTitle,
     date: inv.date,
     venueName: inv.venueName,
-    photo: inv.coverPhoto || inv.couplePhoto || inv.gallery?.[0] || '',
+    photo: inv.showcasePhoto || inv.coverPhoto || inv.couplePhoto || inv.gallery?.[0] || '',
   }));
   setShowcaseCache(items);
   return items;

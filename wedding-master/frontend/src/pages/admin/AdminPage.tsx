@@ -11,6 +11,7 @@ import { inviteUrl } from "../../lib/site";
 import { CopyButton, formatDate, formatDateTime } from "../dashboard/shared";
 import { MusicTab } from "./MusicTab";
 import { TemplatesTab } from "./TemplatesTab";
+import { ShowcasePhotoButton } from "./ShowcasePhoto";
 
 interface AdminStats {
   users: number;
@@ -38,6 +39,10 @@ interface AdminInvitation {
   featured?: boolean;
   hideFromShowcase?: boolean;
   showcaseHidden?: boolean;
+  /** Admin tanlagan Namunalar kartochkasi rasmi */
+  showcasePhoto?: string;
+  /** Taklifnomaning o'z rasmlari */
+  photos?: string[];
   createdAt: string;
   /** Imzolangan kalit: /slug?k=... — tasdiqlanmagan taklifnoma ham ochiladi */
   previewKey: string;
@@ -372,6 +377,9 @@ function InvitationsTab({ ownerFilter, onChange }: { ownerFilter: string | null;
                     <p className="text-xs text-ink/45">
                       /{inv.slug} · {TEMPLATES[inv.template]?.name ?? inv.template} · {formatDate(inv.date)}
                     </p>
+                    {inv.status === "published" && !inv.hideFromShowcase && !inv.showcaseHidden && (
+                      <ShowcasePhotoButton inv={inv} onSaved={reload} />
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     {inv.owner ? (

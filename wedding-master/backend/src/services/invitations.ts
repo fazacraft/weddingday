@@ -31,8 +31,9 @@ export async function removeInvitation(inv: IInvitation): Promise<void> {
         { venuePhoto: { $in: media } },
         { gallery: { $in: media } },
         { musicUrl: { $in: media } },
+        { showcasePhoto: { $in: media } },
       ],
-    }).select('couplePhoto coverPhoto venuePhoto gallery musicUrl'),
+    }).select('couplePhoto coverPhoto venuePhoto gallery musicUrl showcasePhoto'),
     libraryMedia(media),
     templateMedia(),
   ]);

@@ -16,8 +16,10 @@ export const SELECTABLE_TEMPLATE_KEYS = TEMPLATE_KEYS.filter((key) => !HIDDEN_TE
 export const GALLERY_MAX = 6;
 
 /** Taklifnomaga yuklangan barcha media fayllar (o'chirishda tozalash uchun). */
-export function invitationMedia(inv: Pick<IInvitation, 'couplePhoto' | 'coverPhoto' | 'venuePhoto' | 'gallery' | 'musicUrl'>): string[] {
-  return [inv.couplePhoto, inv.coverPhoto, inv.venuePhoto, ...(inv.gallery ?? []), inv.musicUrl].filter(Boolean);
+export function invitationMedia(
+  inv: Pick<IInvitation, 'couplePhoto' | 'coverPhoto' | 'venuePhoto' | 'gallery' | 'musicUrl'> & { showcasePhoto?: string }
+): string[] {
+  return [inv.couplePhoto, inv.coverPhoto, inv.venuePhoto, ...(inv.gallery ?? []), inv.musicUrl, inv.showcasePhoto ?? ''].filter(Boolean);
 }
 
 export const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{1,58}[a-z0-9])$/;
@@ -103,6 +105,8 @@ export interface IInvitation extends Document {
   hideFromShowcase: boolean;
   /** Admin ko'rgazmadan yashirgan */
   showcaseHidden: boolean;
+  /** Admin tanlagan "Namunalar" kartochkasi rasmi (/uploads/…); bo'sh — taklifnomaning o'z rasmi */
+  showcasePhoto: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -167,6 +171,7 @@ const invitationSchema = new Schema<IInvitation>(
     featuredAt: { type: Date },
     hideFromShowcase: { type: Boolean, default: false },
     showcaseHidden: { type: Boolean, default: false },
+    showcasePhoto: { type: String, default: '' },
   },
   { timestamps: true }
 );

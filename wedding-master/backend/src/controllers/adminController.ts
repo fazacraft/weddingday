@@ -109,6 +109,9 @@ export async function listInvitations(req: AuthedRequest, res: Response, next: N
         featured: inv.featured,
         hideFromShowcase: inv.hideFromShowcase,
         showcaseHidden: inv.showcaseHidden,
+        showcasePhoto: inv.showcasePhoto ?? '',
+        // Kartochka rasmi uchun tanlov: taklifnomaning o'z rasmlari (Namunalardagi tartibda)
+        photos: [...new Set([inv.coverPhoto, inv.couplePhoto, ...(inv.gallery ?? []), inv.venuePhoto].filter(Boolean))],
         createdAt: inv.createdAt,
         previewKey: previewKey(String(inv._id)),
         hasReceipt: Boolean(inv.receipt),

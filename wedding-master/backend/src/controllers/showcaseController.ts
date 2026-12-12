@@ -74,3 +74,31 @@ export async function setShowcaseHidden(req: AuthedRequest, res: Response, next:
     next(err);
   }
 }
+
+/** Faqat shu serverga yuklangan rasm: /uploads/<nom>.jpg|png|webp */
+const UPLOADED_IMAGE = /^\/uploads\/[A-Za-z0-9._-]+\.(?:jpe?g|png|webp)$/;
+
+/**
+ * PATCH /api/admin/invitations/:id/showcase-photo { photo } — "Namunalar" kartochkasi
+ * rasmi. O'z rasmi yo'q taklifnomalar shablon rasmi bilan bir xil ko'rinib qolmasligi
+ * uchun. Bo'sh qator — admin tanlovi olib tashlanadi, taklifnomaning o'z rasmi qaytadi.
+ */
+export async function setShowcasePhoto(req: AuthedRequest, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const photo = (req.body as { photo?: unknown }).photo;
+    if (typeof photo !== 'string' || (photo !== '' && !UPLOADED_IMAGE.test(photo))) {
+      res.status(422).json({ error: "Rasm noto'g'ri" });
+      return;
+    }
+    const inv = isValidObjectId(req.params.id) ? await Invitation.findById(req.params.id) : null;
+    if (!inv) {
+      res.status(404).json({ error: 'Taklifnoma topilmadi' });
+      return;
+    }
+    inv.showcasePhoto = photo;
+    await inv.save();
+    res.json({ id: String(inv._id), showcasePhoto: inv.showcasePhoto });
+  } catch (err) {
+    next(err);
+  }
+}
