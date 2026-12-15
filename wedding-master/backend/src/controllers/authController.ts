@@ -38,8 +38,8 @@ export async function login(req: AuthedRequest, res: Response, next: NextFunctio
       res.status(401).json({ error: WRONG_LOGIN });
       return;
     }
-    user.lastLoginAt = new Date();
-    await user.save();
+    // Oxirgi kirish vaqtini yozishni kutmaymiz (baza uzoqda)
+    User.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } }).catch(() => {});
     res.json({ token: signToken(String(user._id)), user: publicUser(user) });
   } catch (err) {
     next(err);

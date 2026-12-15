@@ -81,7 +81,7 @@ export function DateStep({ data, update }: StepProps) {
       </div>
       {weekday && (
         <div className="rounded-2xl bg-sand/60 px-5 py-4 text-sm text-ink/70">
-          📅 To'y kuni — <b className="text-ink">{weekday}</b>, soat <b className="text-ink">{data.time}</b>. Taklifnomada
+          To'y kuni: <b className="text-ink">{weekday}</b>, soat <b className="text-ink">{data.time}</b>. Taklifnomada
           kalendar va orqaga sanoq shu sana bo'yicha chiqadi.
         </div>
       )}

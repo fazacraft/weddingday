@@ -17,8 +17,13 @@ import { AuthedRequest } from '../middleware/auth';
 import { removeInvitation } from '../services/invitations';
 import { applyPublishRequest, notifyApprovalNeeded } from '../services/review';
 import { deleteReceiptFile, sniffReceipt, storeReceipt } from '../services/receipts';
-import { ADMIN_CHAT_ID, formattedCard, PAYMENT_BANK, PAYMENT_HOLDER, PAYMENT_PRICE, sendDocument, telegramEnabled } from '../services/telegram';
+import { ADMIN_CHAT_ID, formattedCard, PAYMENT_BANK, PAYMENT_HOLDER, sendDocument, telegramEnabled } from '../services/telegram';
 import { User, isAdminEmail } from '../models/User';
+import { Guest, GUESTS_MAX, newGuestCode } from '../models/Guest';
+import { Partner, normalizePartnerCode, PARTNER_CODE_RE } from '../models/Partner';
+import { amountDue, formatSum, PAYMENT_AMOUNT, TRIAL_DEVICE_LIMIT } from '../services/business';
+import { tgLinkParam } from '../services/ownerNotify';
+import { trialEligible } from './publicController';
 
 /** Klientdan qabul qilinadigan maydonlar — owner, openCount kabilarni o'zgartirib bo'lmaydi. */
 const EDITABLE_FIELDS = [
@@ -72,21 +77,38 @@ async function findOwned(req: AuthedRequest, res: Response): Promise<IInvitation
   return inv;
 }
 
+/**
+ * Egasini tekshirish va asosiy so'rov bir vaqtda (baza uzoqda — ketma-ket ikki
+ * so'rov ikki baravar kutish). Egasi bo'lmasa natija tashlanadi va 404.
+ */
+async function withOwned<T>(
+  req: AuthedRequest,
+  res: Response,
+  query: (id: Types.ObjectId) => Promise<T>
+): Promise<{ inv: IInvitation; result: T } | null> {
+  const { id } = req.params;
+  if (!isValidObjectId(id)) {
+    res.status(404).json({ error: 'Taklifnoma topilmadi' });
+    return null;
+  }
+  const [inv, result] = await Promise.all([
+    Invitation.findOne({ _id: id, owner: req.userId }),
+    query(new Types.ObjectId(String(id))),
+  ]);
+  if (!inv) {
+    res.status(404).json({ error: 'Taklifnoma topilmadi' });
+    return null;
+  }
+  return { inv, result };
+}
+
 async function requesterIsAdmin(req: AuthedRequest): Promise<boolean> {
   const user = await User.findById(req.userId).select('email');
   return Boolean(user && isAdminEmail(user.email));
 }
 
-/**
- * status=published so'ralsa, tasdiq qoidasini qo'llaydi (status va review'ni
- * o'zi o'rnatadi). Admin'ga Telegram xabari kerak bo'lsa true qaytaradi.
- */
-async function handlePublish(req: AuthedRequest, inv: IInvitation, wantsPublish: boolean): Promise<boolean> {
-  if (!wantsPublish) return false;
-  return applyPublishRequest(inv, await requesterIsAdmin(req));
-}
-
 function ownerView(inv: IInvitation, stats?: Record<string, number>) {
+  const bot = process.env.TG_BOT_USERNAME;
   return {
     ...publicInvitation(inv),
     cardNumber: inv.cardNumber,
@@ -99,10 +121,25 @@ function ownerView(inv: IInvitation, stats?: Record<string, number>) {
     // To'lov ma'lumoti faqat kutilayotganda: kabinetdagi blok shundan chiziladi
     payment:
       inv.review === 'pending' && inv.status !== 'published'
-        ? { card: formattedCard(), holder: PAYMENT_HOLDER || undefined, bank: PAYMENT_BANK || undefined, price: PAYMENT_PRICE }
+        ? {
+            card: formattedCard(),
+            holder: PAYMENT_HOLDER || undefined,
+            bank: PAYMENT_BANK || undefined,
+            price: formatSum(amountDue(inv)),
+            ...(inv.partnerDiscount ? { basePrice: formatSum(PAYMENT_AMOUNT), discount: formatSum(inv.partnerDiscount) } : {}),
+          }
         : undefined,
+    // Promo-kod faqat to'lovgacha o'zgartiriladi
+    partner: inv.partnerCode ? { code: inv.partnerCode, discount: inv.partnerDiscount ?? 0 } : undefined,
+    promoEditable: inv.review !== 'approved' && inv.status !== 'published',
     // Tasdiq kechiksa foydalanuvchi shu botga yozadi (t.me/<bot>?start=<id>)
-    supportBot: process.env.TG_BOT_USERNAME || undefined,
+    supportBot: bot || undefined,
+    // Mehmon javoblari va tilaklari Telegram'ga: imzolangan havola bilan ulanadi
+    telegram: bot
+      ? { link: `https://t.me/${bot}?start=${tgLinkParam(String(inv._id))}`, connected: Boolean(inv.notifyTgChatId) }
+      : undefined,
+    // To'lovgacha havola cheklangan qurilmada ochiladi
+    trial: trialEligible(inv) ? { used: inv.trialDevices.length, limit: TRIAL_DEVICE_LIMIT } : undefined,
     openCount: inv.openCount,
     createdAt: inv.createdAt,
     updatedAt: inv.updatedAt,
@@ -162,10 +199,9 @@ export async function listMine(req: AuthedRequest, res: Response, next: NextFunc
 
 export async function getMine(req: AuthedRequest, res: Response, next: NextFunction): Promise<void> {
   try {
-    const inv = await findOwned(req, res);
-    if (!inv) return;
-    const stats = await statsFor([inv._id]);
-    res.json(ownerView(inv, stats.get(String(inv._id))));
+    const found = await withOwned(req, res, (id) => statsFor([id]));
+    if (!found) return;
+    res.json(ownerView(found.inv, found.result.get(String(found.inv._id))));
   } catch (err) {
     next(err);
   }
@@ -180,19 +216,24 @@ export async function createInvitation(req: AuthedRequest, res: Response, next: 
       res.status(422).json({ error: problem, field: 'slug' });
       return;
     }
-    if (await slugTaken(slug)) {
+    const { status, ...rest } = data;
+    // Boshqa taklifnoma ostidagi imzo orqali kelgan bo'lsa (o'ziniki emas)
+    const ref = (req.body as { ref?: unknown }).ref;
+    // Bir-biriga bog'liq bo'lmagan tekshiruvlar bir vaqtda (baza uzoqda)
+    const [taken, source, isAdmin] = await Promise.all([
+      slugTaken(slug),
+      typeof ref === 'string' && SLUG_PATTERN.test(ref) ? Invitation.findOne({ slug: ref }).select('owner') : null,
+      status === 'published' ? requesterIsAdmin(req) : false,
+    ]);
+    if (taken) {
       res.status(409).json({ error: 'Bu manzil band. Boshqasini tanlang.', field: 'slug' });
       return;
     }
-    const { status, ...rest } = data;
     const inv = new Invitation({ ...rest, owner: req.userId, status: 'draft' });
-    // Boshqa taklifnoma ostidagi imzo orqali kelgan bo'lsa (o'ziniki emas)
-    const ref = (req.body as { ref?: unknown }).ref;
-    if (typeof ref === 'string' && SLUG_PATTERN.test(ref)) {
-      const source = await Invitation.findOne({ slug: ref }).select('owner');
-      if (source && String(source.owner) !== req.userId) inv.referredBy = source._id as Types.ObjectId;
-    }
-    const notify = await handlePublish(req, inv, status === 'published');
+    if (source && String(source.owner) !== req.userId) inv.referredBy = source._id as Types.ObjectId;
+    // Hamkor havolasi (?hamkor=KOD) orqali kelgan bo'lsa — chegirma darhol yoziladi
+    await applyPartner(inv, (req.body as { partner?: unknown }).partner).catch(() => false);
+    const notify = status === 'published' && applyPublishRequest(inv, isAdmin);
     await inv.save();
     // O'z musiqasi bo'lsa — kutubxonaga nomzod (admin tasdiqlasa hammaga ko'rinadi)
     rememberUploadedMusic(inv).catch((err) => console.warn('Music library:', (err as Error).message));
@@ -205,9 +246,19 @@ export async function createInvitation(req: AuthedRequest, res: Response, next: 
 
 export async function updateInvitation(req: AuthedRequest, res: Response, next: NextFunction): Promise<void> {
   try {
-    const inv = await findOwned(req, res);
-    if (!inv) return;
     const data = pickEditable(req.body as Record<string, unknown>);
+    const { status, ...rest } = data;
+    // Egasi, statistika, manzil bandligi va admin tekshiruvi — hammasi bir vaqtda
+    const found = await withOwned(req, res, (id) =>
+      Promise.all([
+        statsFor([id]),
+        data.slug !== undefined && !slugProblem(data.slug) ? slugTaken(data.slug, String(id)) : false,
+        status === 'published' ? requesterIsAdmin(req) : false,
+      ])
+    );
+    if (!found) return;
+    const { inv } = found;
+    const [stats, taken, isAdmin] = found.result;
     if (data.template && data.template !== inv.template && HIDDEN_TEMPLATE_KEYS.includes(data.template)) {
       res.status(422).json({ error: "Bu shablon yangi taklifnomalar uchun yopilgan", field: 'template' });
       return;
@@ -218,20 +269,18 @@ export async function updateInvitation(req: AuthedRequest, res: Response, next: 
         res.status(422).json({ error: problem, field: 'slug' });
         return;
       }
-      if (await slugTaken(data.slug, String(inv._id))) {
+      if (taken) {
         res.status(409).json({ error: 'Bu manzil band. Boshqasini tanlang.', field: 'slug' });
         return;
       }
     }
-    const { status, ...rest } = data;
     inv.set(rest);
     if (status === 'draft') inv.status = 'draft';
-    const notify = await handlePublish(req, inv, status === 'published');
+    const notify = status === 'published' && applyPublishRequest(inv, isAdmin);
     await inv.save();
     // O'z musiqasi bo'lsa — kutubxonaga nomzod (admin tasdiqlasa hammaga ko'rinadi)
     rememberUploadedMusic(inv).catch((err) => console.warn('Music library:', (err as Error).message));
     if (notify) void notifyApprovalNeeded(inv);
-    const stats = await statsFor([inv._id]);
     res.json(ownerView(inv, stats.get(String(inv._id))));
   } catch (err) {
     next(err);
@@ -245,8 +294,9 @@ export async function updateInvitation(req: AuthedRequest, res: Response, next: 
  */
 export async function uploadReceipt(req: AuthedRequest, res: Response, next: NextFunction): Promise<void> {
   try {
-    const inv = await findOwned(req, res);
-    if (!inv) return;
+    const found = await withOwned(req, res, (id) => statsFor([id]));
+    if (!found) return;
+    const { inv, result: stats } = found;
     if (inv.review !== 'pending' || inv.status === 'published') {
       res.status(409).json({ error: "Bu taklifnoma uchun to'lov kutilmayapti" });
       return;
@@ -261,7 +311,8 @@ export async function uploadReceipt(req: AuthedRequest, res: Response, next: Nex
     const previous = inv.receipt?.filename;
     inv.receipt = { filename, contentType: type.contentType, size: req.file.size, uploadedAt: new Date() };
     await inv.save();
-    await deleteReceiptFile(previous);
+    // Eski chekni o'chirishni kutmaymiz
+    deleteReceiptFile(previous).catch((err) => console.warn('Receipt cleanup:', (err as Error).message));
 
     if (telegramEnabled()) {
       const data = req.file.buffer;
@@ -269,7 +320,6 @@ export async function uploadReceipt(req: AuthedRequest, res: Response, next: Nex
         .then(() => notifyApprovalNeeded(inv, 'receipt'))
         .catch((err) => console.error('Receipt notification failed:', (err as Error).message));
     }
-    const stats = await statsFor([inv._id]);
     res.json(ownerView(inv, stats.get(String(inv._id))));
   } catch (err) {
     next(err);
@@ -289,9 +339,9 @@ export async function deleteInvitation(req: AuthedRequest, res: Response, next: 
 
 export async function listInvitationWishes(req: AuthedRequest, res: Response, next: NextFunction): Promise<void> {
   try {
-    const inv = await findOwned(req, res);
-    if (!inv) return;
-    res.json(await Wish.find({ invitation: inv._id }).sort({ createdAt: -1 }).lean());
+    const found = await withOwned(req, res, (id) => Wish.find({ invitation: id }).sort({ createdAt: -1 }).lean());
+    if (!found) return;
+    res.json(found.result);
   } catch (err) {
     next(err);
   }
@@ -315,9 +365,166 @@ export async function deleteInvitationWish(req: AuthedRequest, res: Response, ne
 
 export async function listInvitationRsvps(req: AuthedRequest, res: Response, next: NextFunction): Promise<void> {
   try {
+    const found = await withOwned(req, res, (id) => Rsvp.find({ invitation: id }).sort({ createdAt: -1 }).lean());
+    if (!found) return;
+    res.json(found.result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+/* ------------------------------- Hamkor (promo-kod) ------------------------------- */
+
+/** Faol hamkor kodini taklifnomaga yozadi; bo'sh kod — olib tashlaydi. Topilmasa false. */
+async function applyPartner(inv: IInvitation, raw: unknown): Promise<boolean> {
+  const code = normalizePartnerCode(raw);
+  if (!code) {
+    inv.partnerCode = undefined;
+    inv.partnerDiscount = undefined;
+    inv.partnerCommission = undefined;
+    return true;
+  }
+  if (!PARTNER_CODE_RE.test(code)) return false;
+  const partner = await Partner.findOne({ code, active: true });
+  if (!partner) return false;
+  inv.partnerCode = partner.code;
+  inv.partnerDiscount = Math.min(partner.discount, PAYMENT_AMOUNT);
+  inv.partnerCommission = partner.commission;
+  return true;
+}
+
+/** POST /api/invitations/:id/promo { code } — to'lovdan oldin promo-kod qo'llash yoki olib tashlash. */
+export async function setPromoCode(req: AuthedRequest, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const found = await withOwned(req, res, (id) => statsFor([id]));
+    if (!found) return;
+    const { inv, result: stats } = found;
+    if (inv.review === 'approved' || inv.status === 'published') {
+      res.status(409).json({ error: "To'lov tasdiqlangan — promo-kodni o'zgartirib bo'lmaydi" });
+      return;
+    }
+    if (!(await applyPartner(inv, (req.body as { code?: unknown }).code))) {
+      res.status(422).json({ error: 'Bunday promo-kod topilmadi' });
+      return;
+    }
+    await inv.save();
+    res.json(ownerView(inv, stats.get(String(inv._id))));
+  } catch (err) {
+    next(err);
+  }
+}
+
+/* ------------------------------- Telegram xabarlari ------------------------------- */
+
+/** DELETE /api/invitations/:id/telegram — javob va tilaklar haqidagi xabarlarni o'chirish. */
+export async function disconnectTelegram(req: AuthedRequest, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const found = await withOwned(req, res, (id) => statsFor([id]));
+    if (!found) return;
+    const { inv, result: stats } = found;
+    inv.notifyTgChatId = undefined;
+    await inv.save();
+    res.json(ownerView(inv, stats.get(String(inv._id))));
+  } catch (err) {
+    next(err);
+  }
+}
+
+/* ------------------------------- Ismli havolalar ------------------------------- */
+
+const GUEST_FIELDS = 'name code openCount firstOpenedAt lastOpenedAt rsvp createdAt';
+
+/** GET /api/invitations/:id/guests */
+export async function listGuests(req: AuthedRequest, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const found = await withOwned(req, res, (id) => Guest.find({ invitation: id }).select(GUEST_FIELDS).sort({ createdAt: 1 }).lean());
+    if (!found) return;
+    res.json(found.result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+function isDuplicateKey(err: unknown): boolean {
+  return typeof err === 'object' && err !== null && (err as { code?: number }).code === 11000;
+}
+
+/** POST /api/invitations/:id/guests { names: string[] } — bir nechta mehmon qo'shish. */
+export async function addGuests(req: AuthedRequest, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const raw = (req.body as { names?: unknown }).names;
+    const names = (Array.isArray(raw) ? raw : [])
+      .map((n) => (typeof n === 'string' ? n.replace(/\s+/g, ' ').trim().slice(0, 80) : ''))
+      .filter(Boolean);
+    if (names.length === 0) {
+      res.status(422).json({ error: 'Kamida bitta ism kiriting' });
+      return;
+    }
+    // Kod faqat shu taklifnoma ichida noyob bo'lishi kerak — mavjudlarini bilsak, bitta so'rov bilan yozamiz
+    const found = await withOwned(req, res, (id) => Guest.find({ invitation: id }).select('code').lean());
+    if (!found) return;
+    const { inv, result: existing } = found;
+    if (existing.length + names.length > GUESTS_MAX) {
+      res.status(422).json({ error: `Bitta taklifnomada ko'pi bilan ${GUESTS_MAX} ta ismli havola. Hozir ${existing.length} ta bor.` });
+      return;
+    }
+    const used = new Set(existing.map((g) => g.code));
+    const docs = names.map((name) => {
+      let code = newGuestCode();
+      while (used.has(code)) code = newGuestCode();
+      used.add(code);
+      return { invitation: inv._id, name, code };
+    });
+    try {
+      const created = await Guest.insertMany(docs);
+      res.status(201).json(created.map((g) => ({
+        _id: g._id, name: g.name, code: g.code, openCount: g.openCount, createdAt: g.createdAt,
+      })));
+    } catch (err) {
+      // Juda kam holat: shu payt boshqa oynadan ham qo'shilib, kod mos kelib qoldi
+      if (!isDuplicateKey(err)) throw err;
+      res.status(409).json({ error: "Ro'yxat shu payt o'zgardi. Sahifani yangilab, qayta qo'shing." });
+    }
+  } catch (err) {
+    next(err);
+  }
+}
+
+/** PATCH /api/invitations/:id/guests/:guestId { name } */
+export async function renameGuest(req: AuthedRequest, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const name = String((req.body as { name?: unknown }).name ?? '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (!name || !isValidObjectId(req.params.guestId)) {
+      res.status(422).json({ error: 'Ismni kiriting' });
+      return;
+    }
+    // O'zgartirish — avval egasini tekshiramiz (withOwned so'rovni parallel bajaradi)
     const inv = await findOwned(req, res);
     if (!inv) return;
-    res.json(await Rsvp.find({ invitation: inv._id }).sort({ createdAt: -1 }).lean());
+    const guest = await Guest.findOneAndUpdate({ _id: req.params.guestId, invitation: inv._id }, { $set: { name } }, { new: true })
+      .select(GUEST_FIELDS)
+      .lean();
+    if (!guest) {
+      res.status(404).json({ error: 'Mehmon topilmadi' });
+      return;
+    }
+    res.json(guest);
+  } catch (err) {
+    next(err);
+  }
+}
+
+/** DELETE /api/invitations/:id/guests/:guestId — havola ishlamay qoladi, javobi esa ro'yxatda qoladi. */
+export async function deleteGuest(req: AuthedRequest, res: Response, next: NextFunction): Promise<void> {
+  try {
+    if (!isValidObjectId(req.params.guestId)) {
+      res.status(404).json({ error: 'Mehmon topilmadi' });
+      return;
+    }
+    const inv = await findOwned(req, res);
+    if (!inv) return;
+    await Guest.deleteOne({ _id: req.params.guestId, invitation: inv._id });
+    res.status(204).end();
   } catch (err) {
     next(err);
   }

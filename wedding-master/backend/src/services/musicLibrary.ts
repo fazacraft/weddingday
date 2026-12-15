@@ -12,7 +12,7 @@ import { invalidateTemplateSettings, templateMedia } from './templateSettings';
  */
 export const BUILT_IN_TRACKS: { key: string; url: string; title: string; artist: string; durationSec: number; templates: TemplateKey[] }[] = [
   { key: 'osmon', url: '/templates/osmon/music.mp3', title: 'Seni osmonimga olib ketaman', artist: '', durationSec: 27, templates: ['osmon'] },
-  { key: 'wedding', url: '/leberch-invitation-wedding-375839.mp3', title: 'Wedding Invitation', artist: 'Leberch', durationSec: 110, templates: ['bog', 'atirgul', 'kuz'] },
+  { key: 'wedding', url: '/leberch-invitation-wedding-375839.mp3', title: 'Wedding Invitation', artist: 'Leberch', durationSec: 110, templates: ['bog', 'atirgul', 'kuz', 'registon'] },
   { key: 'anor', url: '/templates/anor/music.mp3', title: 'Anor kuyi', artist: '', durationSec: 142, templates: ['anor'] },
   { key: 'yasmin', url: '/templates/yasmin/music.mp3', title: 'Ya Nassini', artist: 'Georgette Sayegh', durationSec: 137, templates: ['yasmin'] },
 ];

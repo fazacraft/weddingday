@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
+  <!-- Vaqtinchalik rasm: AI'da chizilgan manzara kelguncha (Registon, tong, anor bog'i) -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9e6ec"/>
+      <stop offset="0.38" stop-color="#f3e8db"/>
+      <stop offset="0.62" stop-color="#fbdcc0"/>
+      <stop offset="1" stop-color="#f6e7d2"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="540" cy="1010" r="460" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff6e0" stop-opacity="0.95"/>
+      <stop offset="0.45" stop-color="#ffe8c4" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffe8c4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#efe0c3"/>
+      <stop offset="1" stop-color="#e4d6b4"/>
+    </linearGradient>
+    <linearGradient id="dome" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3f8f97"/>
+      <stop offset="0.45" stop-color="#7cc0c0"/>
+      <stop offset="1" stop-color="#3a7f88"/>
+    </linearGradient>
+    <linearGradient id="niche" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f5a8a"/>
+      <stop offset="1" stop-color="#4b79a3"/>
+    </linearGradient>
+    <pattern id="tiles" width="22" height="22" patternUnits="userSpaceOnUse">
+      <rect width="22" height="22" fill="#5aa3a6"/>
+      <path d="M11 2 L20 11 L11 20 L2 11 Z" fill="#2f6a8f" opacity="0.75"/>
+      <circle cx="11" cy="11" r="2.4" fill="#f3e3c2"/>
+    </pattern>
+    <filter id="wc" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/>
+      <feDisplacementMap in="SourceGraphic" scale="5"/>
+    </filter>
+    <filter id="soft"><feGaussianBlur stdDeviation="16"/></filter>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="2"/>
+      <feColorMatrix values="0 0 0 0 0.45  0 0 0 0 0.38  0 0 0 0 0.3  0 0 0 0.13 0"/>
+    </filter>
+    <symbol id="bird" viewBox="0 0 40 14"><path d="M1 12 Q10 1 20 10 Q30 1 39 12" fill="none" stroke="#6b7c8e" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="pom" viewBox="-30 -36 60 66">
+      <circle r="26" fill="#c2453c"/>
+      <circle cx="-8" cy="-8" r="9" fill="#e07a68" opacity="0.6"/>
+      <path d="M-8 -24 L-4 -33 L0 -26 L4 -33 L8 -24 Z" fill="#9b3029"/>
+    </symbol>
+  </defs>
+
+  <rect width="1080" height="1920" fill="url(#sky)"/>
+  <rect width="1080" height="1920" fill="url(#sun)"/>
+  <g filter="url(#soft)" fill="#fff" opacity="0.7">
+    <ellipse cx="220" cy="380" rx="190" ry="46"/>
+    <ellipse cx="860" cy="300" rx="230" ry="52"/>
+    <ellipse cx="640" cy="560" rx="160" ry="34"/>
+  </g>
+  <path d="M0 1170 Q180 1080 360 1140 Q520 1070 700 1130 Q880 1070 1080 1150 V1260 H0 Z" fill="#a9bccb" opacity="0.32"/>
+
+  <g filter="url(#wc)">
+    <!-- Gumbaz va minoralar (orqa qator) -->
+    <rect x="352" y="912" width="96" height="70" fill="#e2c9a3"/>
+    <path d="M330 918 Q330 812 400 790 Q470 812 470 918 Z" fill="url(#dome)"/>
+    <path d="M400 790 V918 M366 805 Q352 860 352 918 M434 805 Q448 860 448 918" stroke="#2f7079" stroke-width="3" fill="none" opacity="0.6"/>
+    <path d="M400 790 V770" stroke="#c39a52" stroke-width="5"/>
+    <path d="M762 1020 Q762 940 812 922 Q862 940 862 1020 Z" fill="url(#dome)"/>
+    <path d="M1000 1020 Q1000 940 1050 922 Q1100 940 1100 1020 Z" fill="url(#dome)"/>
+    <rect x="28" y="690" width="34" height="570" fill="#dcc29a"/>
+    <rect x="22" y="680" width="46" height="22" fill="url(#tiles)"/>
+    <path d="M22 680 L45 646 L68 680 Z" fill="#c9ad84"/>
+    <rect x="292" y="760" width="28" height="500" fill="#dcc29a"/>
+    <rect x="287" y="752" width="38" height="18" fill="url(#tiles)"/>
+    <rect x="760" y="760" width="28" height="500" fill="#dcc29a"/>
+    <rect x="755" y="752" width="38" height="18" fill="url(#tiles)"/>
+    <rect x="1020" y="690" width="34" height="570" fill="#dcc29a"/>
+    <rect x="1014" y="680" width="46" height="22" fill="url(#tiles)"/>
+    <path d="M1014 680 L1037 646 L1060 680 Z" fill="#c9ad84"/>
+
+    <!-- Fasadlar -->
+    <rect x="0" y="1010" width="300" height="250" fill="#ead7b6"/>
+    <rect x="780" y="1010" width="300" height="250" fill="#ead7b6"/>
+    <rect x="300" y="960" width="480" height="300" fill="#efdcbd"/>
+    <g fill="#c7ab83" opacity="0.55">
+      <path d="M20 1060 h40 v60 h-40 Z M240 1060 h40 v60 h-40 Z M800 1060 h40 v60 h-40 Z M1020 1060 h40 v60 h-40 Z"/>
+      <path d="M330 1020 h36 v56 h-36 Z M330 1130 h36 v56 h-36 Z M714 1020 h36 v56 h-36 Z M714 1130 h36 v56 h-36 Z"/>
+    </g>
+
+    <!-- Peshtoqlar -->
+    <rect x="70" y="880" width="170" height="380" fill="url(#tiles)"/>
+    <rect x="84" y="894" width="142" height="366" fill="#ecd9b8"/>
+    <path d="M104 1260 V1000 C104 950 150 918 155 912 C160 918 206 950 206 1000 V1260 Z" fill="url(#niche)"/>
+    <rect x="840" y="880" width="170" height="380" fill="url(#tiles)"/>
+    <rect x="854" y="894" width="142" height="366" fill="#ecd9b8"/>
+    <path d="M874 1260 V1000 C874 950 920 918 925 912 C930 918 976 950 976 1000 V1260 Z" fill="url(#niche)"/>
+    <rect x="438" y="820" width="204" height="440" fill="url(#tiles)"/>
+    <rect x="454" y="836" width="172" height="424" fill="#f1dfc1"/>
+    <path d="M478 1260 V970 C478 908 532 868 540 860 C548 868 602 908 602 970 V1260 Z" fill="url(#niche)"/>
+    <path d="M506 1260 V1010 C506 975 534 952 540 946 C546 952 574 975 574 1010 V1260 Z" fill="#7aa3c4" opacity="0.55"/>
+    <rect x="425" y="800" width="26" height="460" fill="#dcc29a"/>
+    <rect x="629" y="800" width="26" height="460" fill="#dcc29a"/>
+    <circle cx="438" cy="796" r="16" fill="url(#dome)"/>
+    <circle cx="642" cy="796" r="16" fill="url(#dome)"/>
+  </g>
+
+  <!-- Maydon -->
+  <rect y="1255" width="1080" height="665" fill="url(#ground)"/>
+  <g stroke="#cdb994" stroke-width="2" opacity="0.5">
+    <path d="M540 1260 L120 1920 M540 1260 L960 1920 M540 1260 L540 1920 M0 1380 H1080 M0 1540 H1080"/>
+  </g>
+
+  <!-- Anor bog'i -->
+  <g filter="url(#wc)">
+    <g>
+      <circle cx="60" cy="1600" r="190" fill="#5b7a4a"/>
+      <circle cx="210" cy="1700" r="160" fill="#6f8f5a"/>
+      <circle cx="40" cy="1820" r="200" fill="#4f6d40"/>
+      <circle cx="260" cy="1880" r="150" fill="#87a56c"/>
+    </g>
+    <g>
+      <circle cx="1020" cy="1600" r="190" fill="#5b7a4a"/>
+      <circle cx="870" cy="1700" r="160" fill="#6f8f5a"/>
+      <circle cx="1040" cy="1820" r="200" fill="#4f6d40"/>
+      <circle cx="820" cy="1880" r="150" fill="#87a56c"/>
+    </g>
+  </g>
+  <use href="#pom" x="110" y="1520" width="60" height="66"/>
+  <use href="#pom" x="220" y="1640" width="52" height="58"/>
+  <use href="#pom" x="40" y="1700" width="56" height="62"/>
+  <use href="#pom" x="910" y="1520" width="60" height="66"/>
+  <use href="#pom" x="820" y="1640" width="52" height="58"/>
+  <use href="#pom" x="985" y="1700" width="56" height="62"/>
+  <g opacity="0.9">
+    <circle cx="380" cy="1880" r="34" fill="#efb3b0"/>
+    <circle cx="430" cy="1900" r="28" fill="#f4cbc4"/>
+    <circle cx="660" cy="1890" r="32" fill="#efb3b0"/>
+    <circle cx="710" cy="1870" r="26" fill="#f4cbc4"/>
+  </g>
+
+  <use href="#bird" x="300" y="520" width="44" height="16"/>
+  <use href="#bird" x="360" y="470" width="30" height="11"/>
+  <use href="#bird" x="720" y="430" width="38" height="14"/>
+  <use href="#bird" x="780" y="490" width="26" height="10"/>
+
+  <rect width="1080" height="1920" filter="url(#grain)"/>
+</svg>

@@ -5,6 +5,7 @@ import { TEMPLATE_NAMES } from './templateNames';
 import { sendApprovalRequest, sendToChat, escapeHtml, publicLink, type ApprovalKind } from './telegram';
 import { rememberRelay } from './telegramRelay';
 import { clearReceipt } from './receipts';
+import { amountDue, formatSum } from './business';
 
 /**
  * Egasi taklifnomani nashr qilmoqchi bo'lganda chaqiriladi (saqlashdan oldin).
@@ -42,6 +43,8 @@ export async function notifyApprovalNeeded(inv: IInvitation, kind: ApprovalKind 
     template: TEMPLATE_NAMES[inv.template] ?? inv.template,
     ownerName: owner?.name ?? '—',
     ownerEmail: owner?.email ?? '—',
+    amount: formatSum(amountDue(inv)),
+    partner: inv.partnerCode ? `${inv.partnerCode} (−${formatSum(inv.partnerDiscount ?? 0)})` : undefined,
   }, kind);
   // Egasi botga ulangan bo'lsa, admin shu xabarga reply qilib unga yoza oladi
   await rememberRelay(adminMessageId, inv.ownerTgChatId);
@@ -55,6 +58,8 @@ export async function decideReview(id: string, decision: 'approve' | 'reject'): 
   if (decision === 'approve') {
     inv.review = 'approved';
     inv.status = 'published';
+    // Hamkor ulushi va hisobotlar shu sanaga qarab hisoblanadi
+    if (!inv.approvedAt) inv.approvedAt = new Date();
   } else {
     inv.review = 'rejected';
     inv.status = 'draft';

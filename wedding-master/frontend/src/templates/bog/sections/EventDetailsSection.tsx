@@ -57,7 +57,7 @@ export function EventDetailsSection() {
           repeatType: "reverse",
         }}
       >
-        <img src={withBase("/assets/airplate.png")} alt="" className="w-full h-auto" />
+        <img src={withBase("/assets/airplate.webp")} alt="" loading="lazy" decoding="async" className="w-full h-auto" />
       </motion.div>
 
       {/* ── Car — subtle sway ── */}
@@ -71,7 +71,7 @@ export function EventDetailsSection() {
           repeatType: "reverse",
         }}
       >
-        <img src={withBase("/assets/car.png")} alt="" className="w-full h-auto" />
+        <img src={withBase("/assets/car.webp")} alt="" loading="lazy" decoding="async" className="w-full h-auto" />
       </motion.div>
 
       {/* Pastdan joy — mashina rasmi dastur va xarita tugmalarini yopmasligi uchun */}

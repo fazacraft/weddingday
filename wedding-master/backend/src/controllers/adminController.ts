@@ -115,6 +115,7 @@ export async function listInvitations(req: AuthedRequest, res: Response, next: N
         createdAt: inv.createdAt,
         previewKey: previewKey(String(inv._id)),
         hasReceipt: Boolean(inv.receipt),
+        partnerCode: inv.partnerCode,
         owner: inv.owner ? { id: String(inv.owner._id), name: inv.owner.name, email: inv.owner.email } : null,
         ...counts(inv._id as Types.ObjectId),
       })),
@@ -137,6 +138,10 @@ export async function setInvitationStatus(req: AuthedRequest, res: Response, nex
     if (!inv) {
       res.status(404).json({ error: 'Taklifnoma topilmadi' });
       return;
+    }
+    // Hamkor ulushi tasdiqlangan sanaga qarab hisoblanadi (services/review bilan bir xil)
+    if (status === 'published' && !inv.approvedAt) {
+      await Invitation.updateOne({ _id: inv._id, approvedAt: { $exists: false } }, { $set: { approvedAt: new Date() } });
     }
     res.json({ id: String(inv._id), status: inv.status, review: inv.review });
   } catch (err) {

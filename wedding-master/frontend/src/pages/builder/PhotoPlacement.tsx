@@ -5,6 +5,7 @@ import { usePreview } from "./PreviewSheet";
 import { osmonSamples, resolveOsmonPhotos } from "../../templates/osmon/photos";
 import { useTemplateSettings } from "../../lib/templateSettings";
 import { TEMPLATES } from "../../templates/registry";
+import { ARCH_CLIP } from "../../templates/registon/ornaments";
 import type { InvitationData } from "../../types/invitation";
 
 /*
@@ -135,6 +136,19 @@ function describe(
         title: `${templateName}: ismlar ostida`,
         text: "Karnaylar orasidagi ismlar tagida, hoshiyali rasm bo'lib chiqadi.",
         screen: <AnorHero src={couple} names={names} />,
+      };
+    case "registon":
+      return {
+        title: `${templateName}: peshtoq shaklidagi ramka`,
+        text: "Darvoza ochilib, manzaradan keyin — tabrik maktubi ustida.",
+        note: couple
+          ? undefined
+          : data.coverPhoto
+            ? "Muqova surati ishlatilmoqda"
+            : data.gallery.length
+              ? "Yuklanmasa, bu joy ko'rinmaydi"
+              : "Hozir namuna rasm turibdi",
+        screen: <RegistonArch src={couple || thumb(data.coverPhoto)} heading={data.greetingHeading} />,
       };
     case "yasmin":
       return {
@@ -277,6 +291,28 @@ function BogGreeting({ src, heading }: { src: string; heading: string }) {
       <div className={`mt-2 aspect-[3/4] w-[66%] overflow-hidden rounded-t-full border-2 border-white shadow-md ${HIGHLIGHT}`}>
         {src ? <img src={src} alt="" className="h-full w-full object-cover" /> : <EmptySlot className="h-full w-full border-0" />}
       </div>
+    </div>
+  );
+}
+
+function RegistonArch({ src, heading }: { src: string; heading: string }) {
+  return (
+    <div className="flex h-full flex-col items-center bg-[#f8f1e4] px-2 pt-4 text-center">
+      {/* clip-path halqani (ring) kesib qo'yadi — belgini shakl bo'ylab soya bilan beramiz */}
+      <div className="w-[62%]" style={{ filter: "drop-shadow(0 0 1px #9b2335) drop-shadow(0 0 1px #9b2335) drop-shadow(0 0 1px #9b2335)" }}>
+        <div
+          className="aspect-[3/4.1] w-full p-[3px]"
+          style={{ clipPath: ARCH_CLIP, background: "repeating-linear-gradient(45deg,#3f8f97 0 4px,#2c4f7c 4px 6px)" }}
+        >
+          <div className="h-full w-full overflow-hidden bg-[#efe3cc]" style={{ clipPath: ARCH_CLIP }}>
+            {src ? <img src={src} alt="" className="h-full w-full object-cover" /> : <EmptySlot className="h-full w-full border-0" />}
+          </div>
+        </div>
+      </div>
+      <span className="mt-2 text-[11px] font-semibold italic leading-tight text-[#2c4f7c]" style={{ fontFamily: '"Cormorant Garamond", serif' }}>
+        {heading || "Aziz va qadrdon insonimiz!"}
+      </span>
+      <TextLines />
     </div>
   );
 }

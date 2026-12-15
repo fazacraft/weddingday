@@ -25,12 +25,15 @@ const DashboardPage = lazyPage(() => import("./pages/dashboard/DashboardPage").t
 const ManagePage = lazyPage(() => import("./pages/dashboard/ManagePage").then((m) => ({ default: m.ManagePage })));
 const AdminGate = lazyPage(() => import("./pages/admin/AdminGate").then((m) => ({ default: m.AdminGate })));
 const ShowcasePage = lazyPage(() => import("./pages/ShowcasePage").then((m) => ({ default: m.ShowcasePage })));
+/** Matn namunalari, maqolalar, shartlar, maxfiylik, hamkorlik — matni serverdan (backend/src/content) */
+const ContentPage = lazyPage(() => import("./pages/content/ContentPage").then((m) => ({ default: m.ContentPage })));
 
 /** Kabinet sahifalari — kirmagan foydalanuvchi kirish sahifasiga yo'naltiriladi. */
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
   const location = useLocation();
-  if (loading) return <FullPageLoader />;
+  // Saqlangan foydalanuvchi bo'lsa sahifa darhol chiziladi, token orqada tekshiriladi
+  if (loading && !user) return <FullPageLoader />;
   if (!user) {
     const next = encodeURIComponent(location.pathname + location.search);
     return <Navigate to={`/kirish?next=${next}`} replace />;
@@ -119,6 +122,13 @@ export default function App() {
         />
         <Route path="/admin" element={<AdminGate />} />
         <Route path="/namunalar" element={<ShowcasePage />} />
+        <Route path="/matnlar" element={<ContentPage />} />
+        <Route path="/maqolalar" element={<ContentPage />} />
+        <Route path="/maqolalar/:slug" element={<ContentPage />} />
+        <Route path="/shartlar" element={<ContentPage />} />
+        <Route path="/maxfiylik" element={<ContentPage />} />
+        <Route path="/hamkorlik" element={<ContentPage />} />
+        <Route path="/oferta" element={<Navigate to="/shartlar" replace />} />
         <Route path="/:slug/*" element={<PublicInvitationPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

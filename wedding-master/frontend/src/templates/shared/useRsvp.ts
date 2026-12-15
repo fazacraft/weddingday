@@ -8,6 +8,7 @@ export interface RsvpInput {
   guests: number;
 }
 
+/** Mehmonning "kelaman / kela olmayman" javobini yuboradi. */
 /**
  * RSVP formasidagi ism: ismli havola (?m=...) bo'lsa mehmon ismi bilan to'ladi.
  * Ism serverdan sahifa chizilgandan keyin keladi — mehmon o'zi yozmagan bo'lsa,
@@ -21,9 +22,8 @@ export function useGuestNameState(guestName: string) {
   return [name, setName] as const;
 }
 
-/** Mehmonning "kelaman / kela olmayman" javobini yuboradi. */
 export function useRsvp() {
-  const { data, mode } = useInvitation();
+  const { data, mode, guestCode } = useInvitation();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<RsvpInput | null>(null);
@@ -37,7 +37,7 @@ export function useRsvp() {
       }
       setSubmitting(true);
       try {
-        await api(`/public/${data.slug}/rsvp`, { method: "POST", body: input });
+        await api(`/public/${data.slug}/rsvp`, { method: "POST", body: guestCode ? { ...input, guestCode } : input });
         setSent(input);
       } catch (err) {
         setError(err instanceof ApiError ? err.message : "Xatolik yuz berdi");
@@ -45,7 +45,7 @@ export function useRsvp() {
         setSubmitting(false);
       }
     },
-    [mode, data.slug]
+    [mode, data.slug, guestCode]
   );
 
   return { submit, submitting, error, sent, reset: () => setSent(null) };

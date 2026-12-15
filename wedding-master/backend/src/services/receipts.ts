@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { IInvitation } from '../models/Invitation';
+import { UPLOAD_CHUNK_BYTES } from '../storage';
 
 /*
  * To'lov cheklari. Rasm va musiqalardan alohida saqlanadi: /uploads ochiq, chekda esa
@@ -24,7 +25,7 @@ export function sniffReceipt(data: Buffer): { contentType: string; ext: string }
 
 export async function storeReceipt(filename: string, data: Buffer, contentType: string): Promise<void> {
   await new Promise<void>((resolve, reject) => {
-    const stream = bucket().openUploadStream(filename, { metadata: { contentType } });
+    const stream = bucket().openUploadStream(filename, { chunkSizeBytes: UPLOAD_CHUNK_BYTES, metadata: { contentType } });
     stream.once('finish', () => resolve());
     stream.once('error', reject);
     stream.end(data);

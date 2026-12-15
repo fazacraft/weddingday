@@ -7,29 +7,43 @@ import { AuthedRequest } from '../middleware/auth';
 import { BUILT_IN_TRACKS, deleteTrackFileIfUnused, isUploadedAudio, replaceMusicUrl, syncUploadedMusic } from '../services/musicLibrary';
 import { audioDuration, TrimError, trimAudio } from '../services/audioTrim';
 import { templateMedia } from '../services/templateSettings';
+import { cached, MUSIC_KEY } from '../services/publicCache';
 
 const MIN_TRIM_SEC = 1;
+
+interface ActiveTrack {
+  id: string;
+  url: string;
+  title: string;
+  artist: string;
+  durationSec: number;
+  builtIn: boolean;
+}
+
+async function loadActiveMusic(): Promise<ActiveTrack[]> {
+  const tracks = await Track.find({ status: 'active' }).sort({ decidedAt: -1 }).lean();
+  const rank = (key?: string) => {
+    const i = BUILT_IN_TRACKS.findIndex((t) => t.key === key);
+    return i === -1 ? BUILT_IN_TRACKS.length : i;
+  };
+  tracks.sort((x, y) => rank(x.builtInKey) - rank(y.builtInKey));
+  return tracks.map((t) => ({
+    id: String(t._id),
+    url: t.url,
+    title: t.title,
+    artist: t.artist,
+    durationSec: t.durationSec,
+    builtIn: Boolean(t.builtInKey),
+  }));
+}
 
 /** GET /api/music — wizard'dagi ro'yxat: active musiqalar, saytga o'rnatilganlari birinchi. */
 export async function listActiveMusic(_req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const tracks = await Track.find({ status: 'active' }).sort({ decidedAt: -1 }).lean();
-    const rank = (key?: string) => {
-      const i = BUILT_IN_TRACKS.findIndex((t) => t.key === key);
-      return i === -1 ? BUILT_IN_TRACKS.length : i;
-    };
-    tracks.sort((x, y) => rank(x.builtInKey) - rank(y.builtInKey));
+    // Xotira keshidan — Track o'zgarsa model hook'i tozalaydi
+    const tracks = await cached(MUSIC_KEY, loadActiveMusic);
     res.setHeader('Cache-Control', 'public, max-age=60');
-    res.json(
-      tracks.map((t) => ({
-        id: String(t._id),
-        url: t.url,
-        title: t.title,
-        artist: t.artist,
-        durationSec: t.durationSec,
-        builtIn: Boolean(t.builtInKey),
-      }))
-    );
+    res.json(tracks);
   } catch (err) {
     next(err);
   }

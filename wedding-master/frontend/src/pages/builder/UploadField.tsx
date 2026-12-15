@@ -2,18 +2,30 @@ import { ChangeEvent, ReactNode, useRef, useState } from "react";
 import { ApiError, mediaUrl, PHOTO_WIDTHS, uploadFile } from "../../lib/api";
 import { PButton } from "../../platform/ui";
 import { GalleryGrid } from "./GalleryGrid";
+import { shrinkImage } from "../../lib/imageResize";
 
 const IMAGE_ACCEPT = "image/jpeg,image/png,image/webp";
 export const AUDIO_ACCEPT = "audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a";
 
+/** Server qabul qiladigan eng katta fayl (backend routes/uploads.ts) */
+const MAX_UPLOAD_BYTES = 12 * 1024 * 1024;
+
+interface UploadOptions {
+  /** Har bir fayl yuklanishi bilan chaqirish (galereyada rasm darhol chiqadi) */
+  eachFile?: boolean;
+}
+
 /**
- * Tanlangan fayllarni ketma-ket yuklaydi; yuklash holati va xatoni boshqaradi.
- * onUploaded'ga yuklangan manzillar va ularga mos fayllar (muvaffaqiyatlilari) beriladi.
+ * Tanlangan fayllarni ketma-ket yuklaydi; yuklash holati, foizi va xatoni boshqaradi.
+ * Rasmlar yuborishdan oldin brauzerda kichraytiriladi (lib/imageResize).
+ * onUploaded'ga yuklangan manzillar va ularga mos fayllar (muvaffaqiyatlilari) beriladi:
+ * odatda oxirida bir marta, eachFile bilan — har fayldan keyin.
  */
-export function useUpload(onUploaded: (urls: string[], files: File[]) => void) {
+export function useUpload(onUploaded: (urls: string[], files: File[]) => void, options: UploadOptions = {}) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
 
   const onFiles = async (e: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
@@ -23,10 +35,23 @@ export function useUpload(onUploaded: (urls: string[], files: File[]) => void) {
     setBusy(true);
     const urls: string[] = [];
     const uploaded: File[] = [];
+    const prefix = (i: number) => (files.length > 1 ? `${i + 1}/${files.length} · ` : "");
     try {
-      for (const file of files) {
-        urls.push(await uploadFile(file));
-        uploaded.push(file);
+      for (const [i, original] of files.entries()) {
+        setStatus(`${prefix(i)}Tayyorlanmoqda...`);
+        const file = original.type.startsWith("image/") ? await shrinkImage(original) : original;
+        if (file.size > MAX_UPLOAD_BYTES) {
+          throw new ApiError(`"${original.name}" juda katta (12 MB gacha bo'lishi kerak)`, 413);
+        }
+        setStatus(`${prefix(i)}Yuklanmoqda 0%`);
+        const url = await uploadFile(file, (fraction) =>
+          setStatus(fraction < 1 ? `${prefix(i)}Yuklanmoqda ${Math.round(fraction * 100)}%` : `${prefix(i)}Saqlanmoqda...`)
+        );
+        if (options.eachFile) onUploaded([url], [original]);
+        else {
+          urls.push(url);
+          uploaded.push(original);
+        }
       }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Faylni yuklab bo'lmadi");
@@ -34,10 +59,11 @@ export function useUpload(onUploaded: (urls: string[], files: File[]) => void) {
       // Xato bo'lsa ham, muvaffaqiyatli yuklanganlari saqlanadi
       if (urls.length) onUploaded(urls, uploaded);
       setBusy(false);
+      setStatus(null);
     }
   };
 
-  return { inputRef, busy, error, onFiles, pick: () => inputRef.current?.click() };
+  return { inputRef, busy, error, status, onFiles, pick: () => inputRef.current?.click() };
 }
 
 interface Props {
@@ -53,7 +79,7 @@ interface Props {
 }
 
 export function UploadField({ kind, label, hint, value, onChange, placement, onActivate }: Props) {
-  const { inputRef, busy, error, onFiles, pick } = useUpload(([url]) => onChange(url));
+  const { inputRef, busy, error, status, onFiles, pick } = useUpload(([url]) => onChange(url));
 
   return (
     <div className="rounded-2xl border border-ink/10 bg-white p-4" onMouseEnter={onActivate} onFocusCapture={onActivate}>
@@ -79,6 +105,7 @@ export function UploadField({ kind, label, hint, value, onChange, placement, onA
         <img src={mediaUrl(value, PHOTO_WIDTHS.card)} alt="" className="mt-4 max-h-56 w-full rounded-xl object-cover" />
       )}
       {value && kind === "audio" && <audio src={mediaUrl(value)} controls className="mt-4 w-full" />}
+      {status && <p className="mt-3 text-xs text-ink/55">{status}</p>}
       {error && <p className="mt-3 text-xs text-rose">{error}</p>}
 
       <input
@@ -107,8 +134,13 @@ export function GalleryField({ label, hint, value, max, onChange, placement, onA
   // Yuklash davomida boshqa o'zgarish bo'lsa ham, eng so'nggi ro'yxatga qo'shamiz
   const latest = useRef(value);
   latest.current = value;
-  const { inputRef, busy, error, onFiles, pick } = useUpload((urls) =>
-    onChange([...latest.current, ...urls].slice(0, max))
+  const { inputRef, busy, error, status, onFiles, pick } = useUpload(
+    (urls) => {
+      // Ota komponent qayta chizilguncha ham keyingi rasm to'g'ri ro'yxatga qo'shilsin
+      latest.current = [...latest.current, ...urls].slice(0, max);
+      onChange(latest.current);
+    },
+    { eachFile: true }
   );
   const full = value.length >= max;
 
@@ -132,6 +164,7 @@ export function GalleryField({ label, hint, value, max, onChange, placement, onA
       {value.length > 1 && (
         <p className="mt-2 text-xs leading-relaxed text-ink/50">Tartibni o'zgartirish: ⠿ belgisidan ushlab suring yoki ‹ › ni bosing.</p>
       )}
+      {status && <p className="mt-3 text-xs text-ink/55">{status}</p>}
       {error && <p className="mt-3 text-xs text-rose">{error}</p>}
       {placement}
 

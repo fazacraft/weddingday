@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useInvitation } from "../shared/InvitationContext";
-import { useCountOpen, useRsvp } from "../shared/useRsvp";
+import { useCountOpen, useGuestNameState, useRsvp } from "../shared/useRsvp";
 import { useWishes } from "../shared/useWishes";
 import { WishesCarousel } from "../shared/WishesCarousel";
 import { UZ_WEEKDAYS, envelopeLines, monthGrid, useCountdown } from "../shared/calendar";
@@ -300,7 +300,7 @@ export default function AnorTemplate() {
 function AnorRsvp() {
   const { guestName } = useInvitation();
   const { submit, submitting, error, sent, reset } = useRsvp();
-  const [name, setName] = useState(guestName);
+  const [name, setName] = useGuestNameState(guestName);
   const [attending, setAttending] = useState<boolean | null>(null);
   const [guests, setGuests] = useState(1);
 

@@ -6,7 +6,7 @@ import { FadeUp } from "../../../components/ui/FadeUp";
 import { Input } from "../../../components/ui/Input";
 import { Button } from "../../../components/ui/Button";
 import { OrnamentDivider } from "../Ornament";
-import { useRsvp } from "../../shared/useRsvp";
+import { useGuestNameState, useRsvp } from "../../shared/useRsvp";
 import { useInvitation } from "../../shared/InvitationContext";
 import { useLang } from "../../../context/LanguageContext";
 
@@ -14,7 +14,7 @@ export function RsvpSection() {
   const { t } = useLang();
   const { guestName } = useInvitation();
   const { submit, submitting, error, sent, reset } = useRsvp();
-  const [name, setName] = useState(guestName);
+  const [name, setName] = useGuestNameState(guestName);
   const [attending, setAttending] = useState<boolean | null>(null);
   const [guests, setGuests] = useState(1);
 

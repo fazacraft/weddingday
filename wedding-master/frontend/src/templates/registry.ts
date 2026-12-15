@@ -18,6 +18,11 @@ export interface TemplateMeta {
    * yo'q), lekin shu shablondagi mavjud taklifnomalar avvalgidek ishlaydi.
    */
   hidden?: boolean;
+  /**
+   * Tayyorlanmoqda: hidden kabi hech qayerda ro'yxatda yo'q, lekin namunasini
+   * to'g'ridan-to'g'ri /shablonlar/<key> havolasi orqali ko'rish mumkin.
+   */
+  wip?: boolean;
   Component: LazyExoticComponent<ComponentType>;
 }
 
@@ -77,6 +82,21 @@ export const TEMPLATES: Record<TemplateKey, TemplateMeta> = {
     defaultMusic: withBase("/templates/osmon/music.mp3"),
     Component: lazyPage(() => import("./osmon/OsmonTemplate")),
   },
+  registon: {
+    key: "registon",
+    name: "Registon",
+    tagline: "O'yma darvoza, Registon manzarasi va anor bog'i",
+    description:
+      "Mehmon o'yma naqshli yog'och darvozani ochadi — ortidan Registon manzarasi chiqadi. Firuza koshinli sanoq, peshtoq shaklidagi rasm, sahifaning o'zidagi xarita va anor shoxlari.",
+    palette: ["#f8f1e4", "#2c4f7c", "#c39a52"],
+    defaultMusic: withBase("/leberch-invitation-wedding-375839.mp3"),
+    // Namunada sahifaning o'zidagi xarita ham ko'rinsin (Toshkent markazi)
+    demo: { yandexMapUrl: "https://yandex.uz/maps/?ll=69.279737%2C41.311151&z=16&pt=69.279737%2C41.311151" },
+    // Rasmlari hali vaqtinchalik — tayyor bo'lguncha yangi taklifnomalar uchun yopiq
+    hidden: true,
+    wip: true,
+    Component: lazyPage(() => import("./registon/RegistonTemplate")),
+  },
   yasmin: {
     key: "yasmin",
     name: "Yasmin",
@@ -101,6 +121,11 @@ export const TEMPLATE_LIST = Object.values(TEMPLATES).filter((tpl) => !tpl.hidde
 
 export function isTemplateKey(value: unknown): value is TemplateKey {
   return typeof value === "string" && value in TEMPLATES;
+}
+
+/** Namunasini ko'rsa bo'ladigan shablon: tanlanadiganlar va tayyorlanayotganlar (wip). */
+export function isPreviewableTemplate(value: unknown): value is TemplateKey {
+  return isTemplateKey(value) && (!TEMPLATES[value].hidden || Boolean(TEMPLATES[value].wip));
 }
 
 /** Mavjud va yashirilmagan shablon — yangi taklifnoma va namuna sahifasi uchun. */

@@ -1,6 +1,7 @@
 import { Invitation, IInvitation, invitationMedia } from '../models/Invitation';
 import { Wish } from '../models/Wish';
 import { Rsvp } from '../models/Rsvp';
+import { Guest } from '../models/Guest';
 import { deleteUploads } from '../storage';
 import { deleteReceiptFile } from './receipts';
 import { libraryMedia } from './musicLibrary';
@@ -20,6 +21,7 @@ export async function removeInvitation(inv: IInvitation): Promise<void> {
   await Promise.all([
     Wish.deleteMany({ invitation: inv._id }),
     Rsvp.deleteMany({ invitation: inv._id }),
+    Guest.deleteMany({ invitation: inv._id }),
     inv.deleteOne(),
   ]);
   if (media.length === 0) return;

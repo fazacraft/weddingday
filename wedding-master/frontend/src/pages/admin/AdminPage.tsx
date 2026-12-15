@@ -11,6 +11,7 @@ import { inviteUrl } from "../../lib/site";
 import { CopyButton, formatDate, formatDateTime } from "../dashboard/shared";
 import { MusicTab } from "./MusicTab";
 import { TemplatesTab } from "./TemplatesTab";
+import { PartnersTab } from "./PartnersTab";
 import { ShowcasePhotoButton } from "./ShowcasePhoto";
 
 interface AdminStats {
@@ -47,6 +48,8 @@ interface AdminInvitation {
   /** Imzolangan kalit: /slug?k=... — tasdiqlanmagan taklifnoma ham ochiladi */
   previewKey: string;
   hasReceipt?: boolean;
+  /** Hamkor promo-kodi bilan kelgan bo'lsa */
+  partnerCode?: string;
   owner: { id: string; name: string; email: string } | null;
   wishes: number;
   replies: number;
@@ -78,8 +81,8 @@ interface Paged<T> {
   items: T[];
 }
 
-type Tab = "taklifnomalar" | "tilaklar" | "foydalanuvchilar" | "musiqalar" | "shablonlar";
-const TABS: Tab[] = ["taklifnomalar", "tilaklar", "foydalanuvchilar", "musiqalar", "shablonlar"];
+type Tab = "taklifnomalar" | "tilaklar" | "foydalanuvchilar" | "musiqalar" | "shablonlar" | "hamkorlar";
+const TABS: Tab[] = ["taklifnomalar", "tilaklar", "foydalanuvchilar", "musiqalar", "shablonlar", "hamkorlar"];
 
 export function AdminPage({ onLogout }: { onLogout?: () => void } = {}) {
   const [params, setParams] = useSearchParams();
@@ -113,7 +116,7 @@ export function AdminPage({ onLogout }: { onLogout?: () => void } = {}) {
           )}
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="mt-8 grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-6">
           {[
             ["Foydalanuvchi", stats?.users],
             ["Taklifnoma", stats?.invitations],
@@ -122,23 +125,27 @@ export function AdminPage({ onLogout }: { onLogout?: () => void } = {}) {
             ["Tilak", stats?.wishes],
             ["Javob (RSVP)", stats?.rsvps],
           ].map(([label, value]) => (
-            <div key={label} className="rounded-2xl border border-ink/10 bg-white px-4 py-3">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink/45">{label}</p>
-              <p className="mt-1 font-display text-3xl font-semibold text-ink">{value ?? "—"}</p>
+            <div key={label} className="rounded-2xl border border-ink/10 bg-white px-3 py-2.5 sm:px-4 sm:py-3">
+              <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.12em] text-ink/45 sm:text-[11px] sm:tracking-[0.16em]">{label}</p>
+              <p className="mt-1 font-display text-2xl font-semibold text-ink sm:text-3xl">{value ?? "—"}</p>
             </div>
           ))}
         </div>
 
-        <div className="mt-8 flex gap-1 overflow-x-auto border-b border-ink/10">
+        {/* Telefonda oltita bo'lim ikki qatorda (hammasi ko'rinsin), kattaroq ekranda chiziqli tab'lar */}
+        <div className="mt-6 grid grid-cols-3 gap-2 sm:mt-8 sm:flex sm:gap-1 sm:overflow-x-auto sm:border-b sm:border-ink/10">
           {TABS.map((key) => (
             <button
               key={key}
               onClick={() => setTab(key)}
-              className={`-mb-px border-b-2 px-4 py-3 text-sm font-semibold capitalize transition-colors ${
-                tab === key ? "border-rose text-ink" : "border-transparent text-ink/45 hover:text-ink"
+              className={`h-10 truncate rounded-full px-2 text-[13px] font-semibold capitalize transition-colors sm:-mb-px sm:h-auto sm:rounded-none sm:border-b-2 sm:px-4 sm:py-3 sm:text-sm ${
+                tab === key
+                  ? "bg-ink text-ivory sm:border-rose sm:bg-transparent sm:text-ink"
+                  : "bg-white text-ink/60 ring-1 ring-ink/10 sm:border-transparent sm:bg-transparent sm:text-ink/45 sm:ring-0 sm:hover:text-ink"
               }`}
             >
-              {key}
+              <span className="sm:hidden">{key === "foydalanuvchilar" ? "hisoblar" : key}</span>
+              <span className="hidden sm:inline">{key}</span>
             </button>
           ))}
         </div>
@@ -152,6 +159,8 @@ export function AdminPage({ onLogout }: { onLogout?: () => void } = {}) {
             <MusicTab />
           ) : tab === "shablonlar" ? (
             <TemplatesTab />
+          ) : tab === "hamkorlar" ? (
+            <PartnersTab />
           ) : (
             <UsersTab onChange={loadStats} />
           )}
@@ -410,7 +419,10 @@ function InvitationsTab({ ownerFilter, onChange }: { ownerFilter: string | null;
                       </span>
                     ) : null}
                   </td>
-                  <td className="px-4 py-3 text-xs text-ink/45">{formatDateTime(inv.createdAt)}</td>
+                  <td className="px-4 py-3 text-xs text-ink/45">
+                    {formatDateTime(inv.createdAt)}
+                    {inv.partnerCode && <span className="mt-0.5 block font-mono font-semibold text-amber-800">hamkor {inv.partnerCode}</span>}
+                  </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-1.5">
                       {inv.hasReceipt && (

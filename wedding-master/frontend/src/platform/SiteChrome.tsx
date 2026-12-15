@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { PAYMENT_CONTACT, SITE_NAME } from "../lib/site";
+import { PAYMENT_CONTACT, SITE_NAME, SUPPORT_BOT, TG_CHANNEL } from "../lib/site";
 import { buttonClass, PLink } from "./ui";
 import { withBase } from "../lib/base";
 
@@ -25,31 +25,28 @@ export function SiteHeader() {
   const { user, logout } = useAuth();
   const { pathname, search, hash } = useLocation();
   const [open, setOpen] = useState(false);
-  const onLanding = pathname === "/";
   // Kirgandan keyin shu sahifaga qaytadi (kirish sahifasining o'zi kabinetga yuboradi)
   const loginTo = `/kirish?next=${encodeURIComponent(pathname + search + hash)}`;
 
   const nav = [
     { href: withBase("/#shablonlar"), label: "Shablonlar" },
-    { href: withBase("/#qanday"), label: "Qanday ishlaydi" },
-    { href: withBase("/#tolov"), label: "To'lov" },
+    { href: withBase("/#namunalar"), label: "Namunalar" },
+    { href: withBase("/#tolov"), label: "Narx" },
     { href: withBase("/#savollar"), label: "Savollar" },
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink/5 bg-ivory/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-ink/10 bg-ivory/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Logo />
 
-        {onLanding && (
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-ink/60">
-            {nav.map((n) => (
-              <a key={n.href} href={n.href} className="hover:text-ink transition-colors">
-                {n.label}
-              </a>
-            ))}
-          </nav>
-        )}
+        <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-ink/65">
+          {nav.map((n) => (
+            <a key={n.href} href={n.href} className="hover:text-ink transition-colors">
+              {n.label}
+            </a>
+          ))}
+        </nav>
 
         <div className="hidden sm:flex items-center gap-2">
           {user ? (
@@ -83,7 +80,7 @@ export function SiteHeader() {
           )}
           {/* Admin o'ziga buyurtma bermaydi — tor ekranda sarlavha sig'masin */}
           {!user?.isAdmin && (
-            <a href={ORDER_URL} target="_blank" rel="noreferrer" className={buttonClass("secondary", "sm", "whitespace-nowrap")}>
+            <a href={ORDER_URL} target="_blank" rel="noreferrer" className="hidden whitespace-nowrap px-3 text-sm font-semibold text-ink/70 hover:text-ink lg:inline">
               Buyurtma berish
             </a>
           )}
@@ -106,12 +103,11 @@ export function SiteHeader() {
 
       {open && (
         <div className="sm:hidden border-t border-ink/5 bg-ivory px-4 pb-5 pt-3 flex flex-col gap-1" onClick={() => setOpen(false)}>
-          {onLanding &&
-            nav.map((n) => (
-              <a key={n.href} href={n.href} className="py-2.5 text-[15px] text-ink/70">
-                {n.label}
-              </a>
-            ))}
+          {nav.map((n) => (
+            <a key={n.href} href={n.href} className="py-2.5 text-[15px] text-ink/70">
+              {n.label}
+            </a>
+          ))}
           {user ? (
             <>
               {user.isAdmin && <Link to="/admin" className="py-2.5 text-[15px] font-semibold text-rose">Admin</Link>}
@@ -131,12 +127,60 @@ export function SiteHeader() {
   );
 }
 
+/** Pastki havolalar (backend content/html.ts → FOOTER_LINKS bilan bir xil — JS'siz ko'rinish uchun) */
+const FOOTER_LINKS = [
+  { to: "/matnlar", label: "Matn namunalari" },
+  { to: "/maqolalar", label: "Maqolalar" },
+  { to: "/hamkorlik", label: "Hamkorlik" },
+  { to: "/shartlar", label: "Foydalanish shartlari" },
+  { to: "/maxfiylik", label: "Maxfiylik siyosati" },
+];
+
+function FooterColumn({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div>
+      <p className="text-sm font-bold text-ink">{title}</p>
+      <ul className="mt-3 space-y-2 text-sm text-ink/60">{children}</ul>
+    </div>
+  );
+}
+
+const footerLink = "hover:text-ink transition-colors";
+
 export function SiteFooter() {
   return (
-    <footer className="border-t border-ink/10 bg-ivory">
-      <p className="mx-auto max-w-6xl px-4 py-8 text-center text-sm text-ink/45 sm:px-6">
-        {SITE_NAME} · Toshkent
-      </p>
+    <footer className="border-t border-ink/10 bg-sand/40">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-9 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:gap-10 md:py-12">
+        <div className="col-span-2 md:col-span-1">
+          <Logo />
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink/60">
+            Onlayn to'y taklifnomalari. Toshkent.
+          </p>
+        </div>
+        <FooterColumn title="Sayt">
+          <li><a href={withBase("/#shablonlar")} className={footerLink}>Shablonlar</a></li>
+          <li><Link to="/namunalar" className={footerLink}>Namunalar</Link></li>
+          {FOOTER_LINKS.slice(0, 2).map((l) => (
+            <li key={l.to}><Link to={l.to} className={footerLink}>{l.label}</Link></li>
+          ))}
+        </FooterColumn>
+        <FooterColumn title="Bog'lanish">
+          <li><a href={`https://t.me/${SUPPORT_BOT}`} target="_blank" rel="noreferrer" className={footerLink}>Telegram bot</a></li>
+          <li><a href={`https://t.me/${TG_CHANNEL}`} target="_blank" rel="noreferrer" className={footerLink}>Telegram kanal</a></li>
+          <li><a href={ORDER_URL} target="_blank" rel="noreferrer" className={footerLink}>Buyurtma berish</a></li>
+          {FOOTER_LINKS.slice(2, 3).map((l) => (
+            <li key={l.to}><Link to={l.to} className={footerLink}>{l.label}</Link></li>
+          ))}
+        </FooterColumn>
+        <FooterColumn title="Hujjatlar">
+          {FOOTER_LINKS.slice(3).map((l) => (
+            <li key={l.to}><Link to={l.to} className={footerLink}>{l.label}</Link></li>
+          ))}
+        </FooterColumn>
+      </div>
+      <div className="border-t border-ink/10">
+        <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-ink/45 sm:px-6">{SITE_NAME} · {new Date().getFullYear()}</p>
+      </div>
     </footer>
   );
 }

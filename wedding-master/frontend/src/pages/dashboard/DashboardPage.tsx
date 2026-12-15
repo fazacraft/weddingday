@@ -7,7 +7,7 @@ import type { OwnedInvitation } from "../../types/invitation";
 import { TEMPLATES } from "../../templates/registry";
 import { SiteHeader } from "../../platform/SiteChrome";
 import { TemplateThumb } from "../../platform/TemplateThumb";
-import { Eyebrow, Notice, PLink, Spinner } from "../../platform/ui";
+import { Notice, PLink, Spinner } from "../../platform/ui";
 import { CopyButton, StatusBadge, daysUntil, formatDate, linkVisible } from "./shared";
 import { withBase } from "../../lib/base";
 
@@ -28,8 +28,7 @@ export function DashboardPage() {
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <Eyebrow>Kabinet</Eyebrow>
-            <h1 className="mt-2 font-display text-4xl font-semibold text-ink sm:text-5xl">
+            <h1 className="font-display text-4xl font-semibold text-ink sm:text-5xl">
               Assalomu alaykum, {user?.name}
             </h1>
           </div>
@@ -104,20 +103,20 @@ export function DashboardPage() {
                       ))}
                     </dl>
 
-                    <div className="mt-4 flex items-center justify-between gap-3">
-                      <span className="text-xs text-ink/45">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                      <span className="whitespace-nowrap text-xs text-ink/45">
                         {left > 0 ? `To'yga ${left} kun qoldi` : left === 0 ? "To'y bugun!" : "To'y o'tdi"}
                       </span>
-                      <div className="flex gap-2">
+                      <div className="ml-auto flex gap-2">
                         {linkVisible(inv) && <a
                           href={withBase(inv.slug)}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex h-9 items-center rounded-full px-3 text-[13px] font-semibold text-ink/60 hover:text-ink"
+                          className="inline-flex h-9 items-center whitespace-nowrap rounded-full px-3 text-[13px] font-semibold text-ink/60 hover:text-ink"
                         >
                           Ochish ↗
                         </a>}
-                        <PLink to={`/kabinet/${inv.id}`} size="sm" variant="secondary">
+                        <PLink to={`/kabinet/${inv.id}`} size="sm" variant="secondary" className="whitespace-nowrap">
                           Boshqarish
                         </PLink>
                       </div>

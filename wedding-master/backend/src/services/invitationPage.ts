@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { RESERVED_SLUGS, SLUG_PATTERN } from '../models/Invitation';
-import { getPublishedSnapshot, type PublicSnapshot } from './publicInvitations';
+import { getPublishedSnapshot, peekPublicWishes, type PublicSnapshot } from './publicInvitations';
 import { getTemplateSettings } from './templateSettings';
 
 /*
@@ -21,6 +21,10 @@ import { getTemplateSettings } from './templateSettings';
 
 /** frontend PHOTO_WIDTHS bilan bir xil */
 const WIDTH = { card: 1000, hero: 1600 };
+/** frontend HERO_SRCSET_WIDTHS bilan bir xil */
+const HERO_SRCSET_WIDTHS = [1000, 1280, 1600];
+/** Bundan ko'p tilak HTML'ni og'irlashtiradi — unda frontend o'zi so'raydi */
+const MAX_INLINE_WISHES = 150;
 const UZ_MONTHS = [
   'Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun',
   'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr',
@@ -33,7 +37,7 @@ interface ManifestChunk {
   isEntry?: boolean;
 }
 
-function escapeHtml(value: string): string {
+export function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -97,14 +101,20 @@ export function createInvitationPageRenderer(webDist: string, basePath: string) 
     return `${basePath}${file}`;
   }
 
+  /** Frontend'dagi mediaSrcSet bilan bir xil qator (faqat yuklangan rasmlar). */
+  function mediaSrcSet(file: string): string {
+    if (!file.startsWith('/uploads/') || !/\.(jpe?g|png|webp)$/i.test(file)) return '';
+    return HERO_SRCSET_WIDTHS.map((w) => `${mediaUrl(file, w)} ${w}w`).join(', ');
+  }
+
   /** Birinchi ko'rinadigan katta rasm — shablonlardagi tanlov mantiqiga mos. */
-  function heroImage(inv: PublicSnapshot, sampleCover: string): string {
+  function heroImage(inv: PublicSnapshot, sampleCover: string): { href: string; srcset: string } {
     if (inv.template === 'osmon') {
       // templates/osmon/photos.ts → resolveOsmonPhotos
       const hero = inv.coverPhoto || inv.couplePhoto || inv.gallery[0] || sampleCover;
-      return mediaUrl(hero, WIDTH.hero);
+      return { href: mediaUrl(hero, WIDTH.hero), srcset: mediaSrcSet(hero) };
     }
-    return mediaUrl(inv.couplePhoto, WIDTH.card);
+    return { href: mediaUrl(inv.couplePhoto, WIDTH.card), srcset: '' };
   }
 
   function render(inv: PublicSnapshot, origin: string, sampleCover: string): string {
@@ -114,9 +124,11 @@ export function createInvitationPageRenderer(webDist: string, basePath: string) 
       .filter(Boolean)
       .join(' · ');
     const description = `${inv.inviteText || "Sizni to'yimizga taklif etamiz"} — ${details}`;
-    const hero = heroImage(inv, sampleCover);
+    const { href: hero, srcset: heroSrcset } = heroImage(inv, sampleCover);
     const { js, css } = templateAssets(inv.template);
     const url = `${origin}${basePath}/${inv.slug}`;
+    // Tilaklar keshda bo'lsa sahifaga joylanadi — mehmon telefoni alohida so'ramaydi
+    const wishes = inv.features.wishes ? peekPublicWishes(inv.id) : undefined;
 
     const head = [
       `<title>${escapeHtml(title)}</title>`,
@@ -127,12 +139,17 @@ export function createInvitationPageRenderer(webDist: string, basePath: string) 
       hero && `<meta property="og:image" content="${escapeHtml(origin + hero)}" />`,
       hero && `<meta name="twitter:card" content="summary_large_image" />`,
       // Osmon'da rasm birinchi ekranda; boshqalarda konvert ochilgach chiqadi
-      hero && `<link rel="preload" as="image" href="${escapeHtml(hero)}"${inv.template === 'osmon' ? ' fetchpriority="high"' : ''} />`,
+      // srcset bo'lsa brauzer ekraniga mosini oladi — <img srcset sizes="100vw"> bilan bir xil
+      hero &&
+        `<link rel="preload" as="image" href="${escapeHtml(hero)}"${
+          heroSrcset ? ` imagesrcset="${escapeHtml(heroSrcset)}" imagesizes="100vw"` : ''
+        }${inv.template === 'osmon' ? ' fetchpriority="high"' : ''} />`,
       // Konvert muhri birinchi ekranda — kechikib "paydo bo'lmasin"
       inv.template === 'osmon' && `<link rel="preload" as="image" href="${basePath}/templates/osmon/seal.webp" fetchpriority="high" />`,
       ...css.map((file) => `<link rel="stylesheet" crossorigin href="${asset(file)}" />`),
       ...js.map((file) => `<link rel="modulepreload" crossorigin href="${asset(file)}" />`),
       `<script>window.__INVITATION__=${inlineJson(inv)}</script>`,
+      wishes && wishes.length <= MAX_INLINE_WISHES && `<script>window.__WISHES__=${inlineJson({ id: inv.id, list: wishes })}</script>`,
     ]
       .filter(Boolean)
       .join('\n    ');

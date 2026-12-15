@@ -4,7 +4,7 @@ import { api, ApiError } from "../lib/api";
 import { loadDraft } from "../lib/draft";
 import { DEMO_INVITATION, type InvitationData, type PublicInvitation } from "../types/invitation";
 import { InvitationRenderer, FullPageLoader } from "../templates/InvitationRenderer";
-import { isSelectableTemplate, TEMPLATES } from "../templates/registry";
+import { isPreviewableTemplate, isSelectableTemplate, TEMPLATES } from "../templates/registry";
 import { useAuth } from "../context/AuthContext";
 import { buttonClass } from "../platform/ui";
 import { templateTexts, useTemplateSettings } from "../lib/templateSettings";
@@ -55,18 +55,27 @@ export function PublicInvitationPage() {
       .catch((err) => setError(err instanceof ApiError ? err.status : 0));
   }, [slug, authLoading, user, previewKey]);
 
+  // Sinov havolasi boshqa qurilmalarda to'lgan: mehmonga to'lov haqida gapirmaymiz
+  if (error === 403) return <ClosedInvitationPage />;
   if (error !== null) return <NotFoundPage message={error === 404 ? "Bunday taklifnoma topilmadi" : "Serverga ulanib bo'lmadi"} />;
   if (!invitation) return <FullPageLoader />;
   // Havola orqali ko'rilayotgan qoralama — tilak/javob saqlanmaydi, ochilish sanalmaydi
   const keyPreview = invitation.status === "draft" && Boolean(previewKey);
+  // To'lanmagan taklifnomani mehmon ham ochadi (sinov havolasi) — tepadagi yozuv faqat egasi va adminga
+  const draftNote =
+    invitation.status !== "draft" || invitation.viewer === "guest"
+      ? null
+      : keyPreview
+        ? "Ko'rib chiqish havolasi — taklifnoma hali faollashtirilmagan, mehmonlarga ochilmagan."
+        : invitation.trial
+          ? `Sinov havolasi: ${invitation.trial.used} / ${invitation.trial.limit} ta qurilmada ochildi. To'lov tasdiqlangach cheklov olinadi. Bu yozuvni faqat siz ko'rasiz.`
+          : "Qoralama — faqat siz ko'ryapsiz. Mehmonlar uchun kabinetdan nashr qiling.";
 
   return (
     <>
-      {invitation.status === "draft" && (
-        <div className="fixed inset-x-0 top-0 z-[10000] bg-ink py-1.5 text-center text-xs font-semibold text-ivory">
-          {keyPreview
-            ? "Ko'rib chiqish havolasi — taklifnoma hali faollashtirilmagan, mehmonlarga ochilmagan."
-            : "Qoralama — faqat siz ko'ryapsiz. Mehmonlar uchun kabinetdan nashr qiling."}
+      {draftNote && (
+        <div className="fixed inset-x-0 top-0 z-[10000] bg-ink px-3 py-1.5 text-center text-xs font-semibold text-ivory">
+          {draftNote}
         </div>
       )}
       <InvitationRenderer
@@ -103,12 +112,15 @@ function DemoBar({ label, template }: { label: string; template?: string }) {
 export function TemplateDemoPage() {
   const { key } = useParams();
   const settings = useTemplateSettings();
-  if (!isSelectableTemplate(key)) return <NotFoundPage message="Bunday shablon yo'q" />;
+  if (!isPreviewableTemplate(key)) return <NotFoundPage message="Bunday shablon yo'q" />;
   const data: InvitationData = { ...DEMO_INVITATION, ...templateTexts(key, settings), ...TEMPLATES[key].demo, template: key };
   return (
     <>
       <InvitationRenderer data={data} mode="demo" basePath={`/shablonlar/${key}`} />
-      <DemoBar label={TEMPLATES[key].name} template={key} />
+      <DemoBar
+        label={TEMPLATES[key].wip ? `${TEMPLATES[key].name} (tayyorlanmoqda)` : TEMPLATES[key].name}
+        template={isSelectableTemplate(key) ? key : undefined}
+      />
     </>
   );
 }
@@ -139,6 +151,22 @@ export function PreviewPage() {
     slug: data.slug || "namuna",
   };
   return <InvitationRenderer data={preview} mode="preview" basePath="/korinish" />;
+}
+
+/**
+ * To'lanmagan taklifnomaning sinov havolasi to'lgandan keyin yangi mehmon ko'radigan
+ * sahifa. Bu taklifnoma egalarining ishi — mehmonga to'lov, limit yoki reklama
+ * aytilmaydi.
+ */
+function ClosedInvitationPage() {
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-ivory px-6 text-center">
+      <p className="font-display text-4xl font-semibold text-ink">Taklifnoma tayyorlanmoqda</p>
+      <p className="max-w-sm text-base leading-relaxed text-ink/65">
+        Egalari uni hali yakunlashmagan. Birozdan keyin shu havolani qayta oching.
+      </p>
+    </div>
+  );
 }
 
 export function NotFoundPage({ message = "Sahifa topilmadi" }: { message?: string }) {

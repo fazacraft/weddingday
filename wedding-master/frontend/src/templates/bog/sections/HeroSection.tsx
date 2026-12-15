@@ -163,7 +163,7 @@ function DoveSVG({
   const scaleX = rtl ? -1 : 1;
   return (
     <img
-      src={withBase("/assets/dove.gif")}
+      src={withBase("/assets/dove.webp")}
       alt=""
       aria-hidden="true"
       width={size}

@@ -1,6 +1,6 @@
 import { CSSProperties, FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useInvitation } from "../shared/InvitationContext";
-import { useCountOpen, useRsvp } from "../shared/useRsvp";
+import { useCountOpen, useGuestNameState, useRsvp } from "../shared/useRsvp";
 import { useWishes } from "../shared/useWishes";
 import { WishesCarousel } from "../shared/WishesCarousel";
 import { UZ_MONTHS, UZ_WEEKDAYS, envelopeLines, monthGrid, useCountdown } from "../shared/calendar";
@@ -342,10 +342,10 @@ export default function AtirgulTemplate() {
             {(data.yandexMapUrl || data.googleMapUrl) && (
               <div className="pill-row">
                 {data.yandexMapUrl && (
-                  <a className="pill" href={data.yandexMapUrl} target="_blank" rel="noopener noreferrer">Yandex xaritasi</a>
+                  <a className="pill" href={data.yandexMapUrl} target="_blank" rel="noopener noreferrer">Yandex xarita</a>
                 )}
                 {data.googleMapUrl && (
-                  <a className="pill" href={data.googleMapUrl} target="_blank" rel="noopener noreferrer">Google Maps</a>
+                  <a className="pill" href={data.googleMapUrl} target="_blank" rel="noopener noreferrer">Google xarita</a>
                 )}
               </div>
             )}
@@ -407,7 +407,7 @@ export default function AtirgulTemplate() {
 function AtirgulRsvp() {
   const { guestName } = useInvitation();
   const { submit, submitting, error, sent, reset } = useRsvp();
-  const [name, setName] = useState(guestName);
+  const [name, setName] = useGuestNameState(guestName);
   const [attending, setAttending] = useState<boolean | null>(null);
   const [guests, setGuests] = useState(1);
 

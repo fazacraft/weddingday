@@ -1,4 +1,5 @@
 import { BASE, withBase } from "./base";
+import { visitorId } from "./visitor";
 
 /** API manzili: alohida domen berilmasa, sayt joylashgan yo'l ("" yoki "/erbotayev"). */
 export const API_URL = import.meta.env.VITE_API_URL || BASE.replace(/\/$/, "");
@@ -37,6 +38,17 @@ export function setToken(token: string | null): void {
  * Masalan, galereya katakchasiga 1920 px'lik asl rasm o'rniga 640 px.
  */
 export const PHOTO_WIDTHS = { thumb: 640, card: 1000, hero: 1600 } as const;
+/** Birinchi ekrandagi katta rasm uchun tanlov: telefon 1000/1280, katta ekran 1600 */
+export const HERO_SRCSET_WIDTHS = [1000, 1280, 1600] as const;
+
+/**
+ * Yuklangan rasm uchun srcset ("…?w=1000 1000w, …"); statik fayl uchun bo'sh —
+ * unda faqat src ishlatiladi. Server (invitationPage) preload'da aynan shu qatorni beradi.
+ */
+export function mediaSrcSet(path: string, widths: readonly number[] = HERO_SRCSET_WIDTHS): string {
+  if (!path.startsWith("/uploads/") || !/\.(jpe?g|png|webp)$/i.test(path)) return "";
+  return widths.map((w) => `${mediaUrl(path, w)} ${w}w`).join(", ");
+}
 
 /**
  * Saqlangan rasm/musiqa yo'llarini to'liq manzilga aylantiradi: yuklanganlar
@@ -56,7 +68,8 @@ export async function api<T>(
   /** token: berilsa foydalanuvchi tokeni o'rniga ishlatiladi ("" — tokensiz) */
   options: { method?: string; body?: unknown; token?: string } = {}
 ): Promise<T> {
-  const headers: Record<string, string> = {};
+  // Sinov havolasi (to'lanmagan taklifnoma) shu id bo'yicha qurilmani taniydi
+  const headers: Record<string, string> = path.startsWith("/public/") ? { "X-Visitor": visitorId() } : {};
   const token = options.token !== undefined ? options.token : getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
   if (options.body !== undefined) headers["Content-Type"] = "application/json";

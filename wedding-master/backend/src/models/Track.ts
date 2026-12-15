@@ -1,4 +1,5 @@
 import { Schema, model, Document, Types } from 'mongoose';
+import { invalidate, MUSIC_KEY } from '../services/publicCache';
 
 /**
  * Musiqa kutubxonasi. "active" — wizard'dagi umumiy ro'yxatda hammaga ko'rinadi;
@@ -47,5 +48,11 @@ const trackSchema = new Schema<ITrack>(
   },
   { timestamps: true }
 );
+
+// Wizard'dagi ro'yxat keshi (GET /api/music) har qanday o'zgarishda tozalanadi
+const dropMusicCache = () => invalidate(MUSIC_KEY);
+trackSchema.post('save', dropMusicCache);
+trackSchema.post('deleteOne', { document: true, query: true }, dropMusicCache);
+trackSchema.post(['updateOne', 'updateMany', 'findOneAndUpdate', 'findOneAndDelete', 'deleteMany'], dropMusicCache);
 
 export const Track = model<ITrack>('Track', trackSchema);

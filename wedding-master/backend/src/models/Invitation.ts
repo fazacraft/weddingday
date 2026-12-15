@@ -1,7 +1,7 @@
 import { Schema, model, Document, Types } from 'mongoose';
 import { invalidatePublic, invalidateShowcase } from '../services/publicCache';
 
-export const TEMPLATE_KEYS = ['bog', 'anor', 'atirgul', 'kuz', 'osmon', 'yasmin'] as const;
+export const TEMPLATE_KEYS = ['bog', 'anor', 'atirgul', 'kuz', 'osmon', 'registon', 'yasmin'] as const;
 export type TemplateKey = (typeof TEMPLATE_KEYS)[number];
 
 /**
@@ -9,7 +9,8 @@ export type TemplateKey = (typeof TEMPLATE_KEYS)[number];
  * Bu shablondagi mavjud taklifnomalar ishlayveradi va tahrirlanadi, lekin boshqa
  * taklifnomani bu shablonga o'tkazib yoki yangisini yaratib bo'lmaydi.
  */
-export const HIDDEN_TEMPLATE_KEYS: readonly TemplateKey[] = ['kuz'];
+// registon — tayyorlanmoqda (rasmlari hali vaqtinchalik), faqat /shablonlar/registon orqali ko'rinadi
+export const HIDDEN_TEMPLATE_KEYS: readonly TemplateKey[] = ['kuz', 'registon'];
 export const SELECTABLE_TEMPLATE_KEYS = TEMPLATE_KEYS.filter((key) => !HIDDEN_TEMPLATE_KEYS.includes(key));
 
 /** Galereyadagi rasmlar soni chegarasi (frontend'dagi GALLERY_MAX bilan bir xil). */
@@ -32,6 +33,8 @@ export const RESERVED_SLUGS = new Set([
   'socket-io', 'static', 'about', 'help', 'yordam', 'narxlar', 'pricing',
   'birthday', // beluga.uz/birthday — tug'ilgan kun tabriklari (alohida konteyner)
   'namunalar', // admin tanlagan tayyor taklifnomalar ko'rgazmasi
+  // Ma'lumot sahifalari (matn namunalari, maqolalar, shartlar, hamkorlik)
+  'matnlar', 'maqolalar', 'shartlar', 'maxfiylik', 'hamkorlik', 'oferta',
 ]);
 
 /**
@@ -65,6 +68,25 @@ export interface IInvitation extends Document {
   receipt?: { filename: string; contentType: string; size: number; uploadedAt: Date };
   /** Egasi botga yozgan bo'lsa — qaror shu chatga yuboriladi */
   ownerTgChatId?: number;
+  /**
+   * Egasi kabinetdagi imzolangan havola orqali botni ulagan chat: yangi javob,
+   * tilak va to'y arafasidagi xulosa shu yerga keladi. (ownerTgChatId'dan farqi:
+   * u imzosiz /start <id> bilan ham yoziladi, shuning uchun mehmonlar
+   * ma'lumoti unga yuborilmaydi.)
+   */
+  notifyTgChatId?: number;
+  /** To'y arafasidagi xulosa yuborilgan vaqt (bir marta) */
+  digestSentAt?: Date;
+  /** To'lanmagan taklifnomani ochgan qurilmalar (sinov havolasi, TRIAL_DEVICE_LIMIT gacha) */
+  trialDevices: string[];
+  /** Sinov havolasi to'lgani haqida egasiga xabar berilgan vaqt */
+  trialFullNotifiedAt?: Date;
+  /** Hamkor kodi va qo'llangan paytdagi shartlar (so'mda) */
+  partnerCode?: string;
+  partnerDiscount?: number;
+  partnerCommission?: number;
+  /** To'lov tasdiqlangan (birinchi marta nashrga ruxsat berilgan) vaqt */
+  approvedAt?: Date;
 
   groomName: string;
   brideName: string;
@@ -126,6 +148,14 @@ const invitationSchema = new Schema<IInvitation>(
       ),
     },
     ownerTgChatId: { type: Number },
+    notifyTgChatId: { type: Number },
+    digestSentAt: { type: Date },
+    trialDevices: { type: [String], default: [] },
+    trialFullNotifiedAt: { type: Date },
+    partnerCode: { type: String, uppercase: true, trim: true, index: true },
+    partnerDiscount: { type: Number, min: 0 },
+    partnerCommission: { type: Number, min: 0 },
+    approvedAt: { type: Date },
 
     groomName: { type: String, required: true, trim: true },
     brideName: { type: String, required: true, trim: true },

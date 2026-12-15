@@ -23,7 +23,7 @@ const BUCKET = 'uploads';
  * Har bir bo'lak bazadan javob kutib yoziladi va baza uzoqda (~270 ms). Standart
  * 255 KB'da 5 MB fayl 3,5–8 s, 4 MB'da ~1,2 s (o'lchangan). Eski fayllar o'z bo'lagi bilan qoladi.
  */
-const UPLOAD_CHUNK_BYTES = 4 * 1024 * 1024;
+export const UPLOAD_CHUNK_BYTES = 4 * 1024 * 1024;
 const CACHE_DIR = process.env.UPLOAD_CACHE_DIR || path.join(os.tmpdir(), 'beluga-uploads');
 const CACHE_MAX_AGE = '30d';
 
@@ -31,7 +31,7 @@ const CACHE_MAX_AGE = '30d';
  * Rasm uchun so'rash mumkin bo'lgan kengliklar (?w=) — frontend'dagi PHOTO_WIDTHS
  * bilan bir xil. Ixtiyoriy son o'rniga eng yaqin kattasi olinadi, kesh cheklanadi.
  */
-export const VARIANT_WIDTHS = [640, 1000, 1600];
+export const VARIANT_WIDTHS = [640, 1000, 1280, 1600];
 
 export const ALLOWED_TYPES = new Map<string, string>([
   ['image/jpeg', '.jpg'],

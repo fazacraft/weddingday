@@ -152,6 +152,7 @@ function ShowcasePhotoDialog({ inv, onClose, onSaved }: { inv: ShowcasePhotoTarg
           <PButton type="button" variant="secondary" size="sm" loading={upload.busy} onClick={upload.pick}>
             Yangi rasm yuklash
           </PButton>
+          {upload.status && <p className="mt-2 text-xs text-ink/55">{upload.status}</p>}
           {upload.error && <p className="mt-2 text-xs text-rose">{upload.error}</p>}
         </div>
 

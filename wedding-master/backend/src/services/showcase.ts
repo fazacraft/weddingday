@@ -1,5 +1,5 @@
 import { Invitation } from '../models/Invitation';
-import { getShowcaseCache, setShowcaseCache } from './publicCache';
+import { cached, SHOWCASE_KEY } from './publicCache';
 
 /** Ko'rgazmadagi bitta taklifnoma — kartochka uchun yetarli, ochiq ma'lumotlar. */
 export interface ShowcaseItem {
@@ -22,9 +22,11 @@ const MAX_ITEMS = 500;
  * va admin yashirmagan bo'lsa. Admin mahkamlaganlari boshida, qolgani yangisidan.
  * Nashrdan olinsa ro'yxatdan o'zi chiqadi.
  */
-export async function getShowcase(): Promise<ShowcaseItem[]> {
-  const cached = getShowcaseCache<ShowcaseItem[]>();
-  if (cached) return cached;
+export function getShowcase(): Promise<ShowcaseItem[]> {
+  return cached(SHOWCASE_KEY, loadShowcase);
+}
+
+async function loadShowcase(): Promise<ShowcaseItem[]> {
   const list = await Invitation.find({
     status: 'published',
     hideFromShowcase: { $ne: true },
@@ -34,7 +36,7 @@ export async function getShowcase(): Promise<ShowcaseItem[]> {
     .limit(MAX_ITEMS)
     .select('slug template groomName brideName eventTitle date venueName coverPhoto couplePhoto gallery showcasePhoto')
     .lean();
-  const items = list.map((inv) => ({
+  return list.map((inv) => ({
     slug: inv.slug,
     template: inv.template,
     groomName: inv.groomName,
@@ -44,6 +46,4 @@ export async function getShowcase(): Promise<ShowcaseItem[]> {
     venueName: inv.venueName,
     photo: inv.showcasePhoto || inv.coverPhoto || inv.couplePhoto || inv.gallery?.[0] || '',
   }));
-  setShowcaseCache(items);
-  return items;
 }

@@ -1,10 +1,10 @@
-import { createContext, ReactNode, useContext, useMemo } from "react";
+import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from "react";
 import {
   InvitationData,
   greetingParagraphs,
   weddingIso,
 } from "../../types/invitation";
-import { mediaUrl, PHOTO_WIDTHS } from "../../lib/api";
+import { api, mediaUrl, PHOTO_WIDTHS } from "../../lib/api";
 
 /**
  * live    — haqiqiy mehmon sahifasi (API, socket, ochilish hisobi)
@@ -24,6 +24,54 @@ export interface InvitationView {
   couplePhoto: string;
   musicUrl: string;
   guestName: string;
+  /** Ismli havola kodi (?m=...) — server tasdiqlagandan keyin; javob shu mehmonga yoziladi */
+  guestCode?: string;
+}
+
+const GUEST_CODE_RE = /^[a-z0-9]{6}$/;
+
+interface GuestLink {
+  name: string;
+  code: string;
+}
+
+/**
+ * Ismli havola: /<slug>?m=<kod>. Ism serverdan olinadi (shu payt "ochdi" deb
+ * yoziladi). Sessiya ichida qayta so'ralmaydi — tilaklar sahifasiga o'tib
+ * qaytganda ochilish ikki marta sanalmasin.
+ */
+function useGuestLink(slug: string, enabled: boolean): GuestLink | null {
+  const code = enabled ? new URLSearchParams(window.location.search).get("m")?.trim().toLowerCase() ?? "" : "";
+  const valid = GUEST_CODE_RE.test(code);
+  const storageKey = `fz-guest:${slug}:${code}`;
+  const [guest, setGuest] = useState<GuestLink | null>(() => {
+    if (!valid) return null;
+    try {
+      return JSON.parse(window.sessionStorage.getItem(storageKey) ?? "null") as GuestLink | null;
+    } catch {
+      return null;
+    }
+  });
+  useEffect(() => {
+    if (!valid || guest) return;
+    let active = true;
+    api<GuestLink>(`/public/${slug}/guests/${code}`)
+      .then((found) => {
+        if (!active) return;
+        setGuest(found);
+        try {
+          window.sessionStorage.setItem(storageKey, JSON.stringify(found));
+        } catch {
+          /* sessionStorage yo'q — keyingi safar yana so'raladi */
+        }
+      })
+      // Havola o'chirilgan bo'lsa taklifnoma oddiy ko'rinishda ochilaveradi
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [valid, guest, slug, code, storageKey]);
+  return valid ? guest : null;
 }
 
 const InvitationContext = createContext<InvitationView | null>(null);
@@ -45,9 +93,10 @@ export function InvitationProvider({
   defaultMusic,
   children,
 }: ProviderProps) {
+  const guest = useGuestLink(data.slug, mode === "live");
   const value = useMemo<InvitationView>(() => {
     const guestName =
-      new URLSearchParams(window.location.search).get("name")?.trim() ?? "";
+      guest?.name || (new URLSearchParams(window.location.search).get("name")?.trim() ?? "");
     return {
       data,
       id,
@@ -59,8 +108,9 @@ export function InvitationProvider({
       couplePhoto: mediaUrl(data.couplePhoto, PHOTO_WIDTHS.card),
       musicUrl: mediaUrl(data.musicUrl) || defaultMusic,
       guestName,
+      guestCode: guest?.code,
     };
-  }, [data, id, mode, basePath, defaultMusic]);
+  }, [data, id, mode, basePath, defaultMusic, guest]);
 
   return (
     <InvitationContext.Provider value={value}>

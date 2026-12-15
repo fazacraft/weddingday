@@ -30,17 +30,52 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+/*
+ * Oxirgi tekshirilgan foydalanuvchi tokeni bilan birga saqlanadi: kabinet
+ * /auth/me javobini (server uzoqda, ~0.3–1 s) kutmasdan darhol chiziladi.
+ * Token boshqa bo'lsa (admin boshqa hisobga kirgan va h.k.) ishlatilmaydi.
+ */
+const USER_KEY = "fz-user";
+
+function readCachedUser(): User | null {
+  const token = getToken();
+  if (!token) return null;
+  try {
+    const cached = JSON.parse(window.localStorage.getItem(USER_KEY) ?? "null") as { token?: string; user?: User } | null;
+    return cached?.token === token && cached.user ? cached.user : null;
+  } catch {
+    return null;
+  }
+}
+
+function cacheUser(user: User | null): void {
+  try {
+    const token = getToken();
+    if (user && token) window.localStorage.setItem(USER_KEY, JSON.stringify({ token, user }));
+    else window.localStorage.removeItem(USER_KEY);
+  } catch {
+    /* localStorage yo'q — har safar /auth/me kutiladi */
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(readCachedUser);
   const [loading, setLoading] = useState(() => Boolean(getToken()));
 
   useEffect(() => {
     if (!getToken()) return;
     api<{ user: User }>("/auth/me")
       .then(({ user }) => setUser(user))
-      .catch(() => setToken(null))
+      .catch(() => {
+        setToken(null);
+        setUser(null);
+      })
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    if (!loading) cacheUser(user);
+  }, [user, loading]);
 
   const login = useCallback(async (email: string, password: string) => {
     const res = await api<{ token: string; user: User }>("/auth/login", {

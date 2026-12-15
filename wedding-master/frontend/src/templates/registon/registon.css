@@ -1,0 +1,1237 @@
+/* "Registon" shabloni — o'yma darvoza, firuza-lojuvard koshinlar, oltin chiziqlar, anor bog'i. */
+
+.tpl-registon {
+  --paper: #f8f1e4;
+  --card: #fffaf1;
+  --line: #e4d3b4;
+  --ink: #3b3a45;
+  --ink-soft: rgba(59, 58, 69, 0.74);
+  --lapis: #2c4f7c;
+  --lapis-deep: #213b5e;
+  --turq: #3f8f97;
+  --gold: #c39a52;
+  --pom: #b5473a;
+  --caps: "Marcellus", "Cormorant Garamond", Georgia, serif;
+  --display: "Cormorant Garamond", Georgia, serif;
+  --serif: "EB Garamond", "Cormorant Garamond", Georgia, serif;
+  --sans: "Manrope", system-ui, sans-serif;
+  --gallery-radius: 14px;
+  --gallery-bg: #efe3cc;
+  --gallery-shadow: 0 14px 26px -18px rgba(44, 79, 124, 0.45);
+
+  min-height: 100vh;
+  overflow-x: hidden;
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.55), transparent 40%),
+    radial-gradient(circle at 80% 60%, rgba(239, 227, 204, 0.6), transparent 45%),
+    var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tpl-registon *,
+.tpl-registon *::before,
+.tpl-registon *::after {
+  box-sizing: border-box;
+}
+
+.tpl-registon p,
+.tpl-registon h1,
+.tpl-registon h2,
+.tpl-registon figure {
+  margin: 0;
+}
+
+/* ---------- Darvoza ---------- */
+
+.tpl-registon .gate {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  perspective: 1800px;
+  overflow: hidden;
+}
+
+.tpl-registon .door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.2%;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transition: transform 2.1s cubic-bezier(0.62, 0.02, 0.3, 1) 0.45s;
+  will-change: transform;
+}
+
+.tpl-registon .door--left {
+  left: 0;
+  transform-origin: left center;
+}
+
+.tpl-registon .door--right {
+  right: 0;
+  transform-origin: right center;
+}
+
+/* Bitta rasm ikki tavaqaga bo'linadi: chap tavaqa chap yarmini, o'ng — o'ng yarmini ko'rsatadi */
+.tpl-registon .door-art {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 199.2%;
+  background-size: cover;
+  background-position: center;
+}
+
+.tpl-registon .door--left .door-art {
+  left: 0;
+}
+
+.tpl-registon .door--right .door-art {
+  right: 0;
+}
+
+/* Tavaqa burilganda soya tushadi */
+.tpl-registon .door::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgba(20, 10, 4, 0.55), rgba(20, 10, 4, 0));
+  opacity: 0;
+  transition: opacity 1.6s ease 0.6s;
+}
+
+.tpl-registon .door--right::after {
+  background: linear-gradient(to left, rgba(20, 10, 4, 0.55), rgba(20, 10, 4, 0));
+}
+
+.tpl-registon.is-opening .door--left {
+  transform: rotateY(-106deg);
+}
+
+.tpl-registon.is-opening .door--right {
+  transform: rotateY(106deg);
+}
+
+.tpl-registon.is-opening .door::after {
+  opacity: 1;
+}
+
+/* Tavaqalar orasidan tushadigan tong yorug'i */
+.tpl-registon .gate-light {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 40% 60% at 50% 55%, rgba(255, 238, 200, 0.95), rgba(255, 238, 200, 0) 70%);
+  opacity: 0;
+}
+
+.tpl-registon.is-opening .gate-light {
+  animation: registon-light 2.4s ease 0.4s forwards;
+}
+
+@keyframes registon-light {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.tpl-registon .gate-card {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: min(84vw, 340px);
+  padding: 2.4rem 1.6rem 1.8rem;
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 250, 241, 0.94);
+  border: 1px solid rgba(195, 154, 82, 0.7);
+  border-radius: 6px;
+  box-shadow: 0 30px 60px -24px rgba(20, 10, 4, 0.7);
+  text-align: center;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.tpl-registon .gate-card .tile-band {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 10px;
+}
+
+.tpl-registon.is-opening .gate-card {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.95);
+}
+
+.tpl-registon .gate-eyebrow {
+  font-family: var(--caps);
+  font-size: 0.72rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--turq);
+}
+
+.tpl-registon .gate-names,
+.tpl-registon .hero-names,
+.tpl-registon .footer-names {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 600;
+  color: var(--lapis);
+  line-height: 1.02;
+}
+
+.tpl-registon .gate-names {
+  margin: 0.8rem 0 0.6rem;
+  font-size: 2.6rem;
+}
+
+.tpl-registon .amp {
+  font-size: 0.6em;
+  color: var(--gold);
+  line-height: 1.2;
+}
+
+.tpl-registon .gate-date {
+  font-family: var(--caps);
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-soft);
+}
+
+.tpl-registon .gate-open {
+  position: relative;
+  margin-top: 1.5rem;
+  padding: 0.9rem 1.6rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lapis);
+  color: #fdf6e8;
+  font-family: var(--caps);
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 12px 24px -12px rgba(33, 59, 94, 0.8);
+}
+
+/* Tugmada sekin o'tadigan yaltiroq */
+.tpl-registon .gate-open::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  width: 30%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  animation: registon-shine 3.2s ease-in-out infinite;
+}
+
+@keyframes registon-shine {
+  0%,
+  55% {
+    left: -40%;
+  }
+  100% {
+    left: 130%;
+  }
+}
+
+.tpl-registon .gate-skip {
+  position: absolute;
+  z-index: 2;
+  top: max(1rem, env(safe-area-inset-top));
+  right: 1rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid rgba(255, 250, 241, 0.5);
+  border-radius: 999px;
+  background: rgba(30, 16, 6, 0.35);
+  color: #fdf6e8;
+  font-family: var(--caps);
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: opacity 0.3s ease;
+}
+
+.tpl-registon.is-opening .gate-skip {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Birinchi ekran: manzara ---------- */
+
+.tpl-registon .hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 100svh;
+  overflow: hidden;
+  text-align: center;
+}
+
+/* Manzara ekranning yuqori qismida, ismlar pastda qog'oz ustida — binolar ustiga matn tushmaydi */
+.tpl-registon .hero-scene {
+  position: absolute;
+  inset: 0 0 40% 0;
+  background-size: cover;
+  background-position: center 60%;
+  transform: scale(1.18);
+  transform-origin: 50% 45%;
+  transition: transform 3.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s;
+}
+
+.tpl-registon:not(.is-closed) .hero-scene {
+  transform: scale(1);
+}
+
+.tpl-registon .hero-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(248, 241, 228, 0) 40%, rgba(248, 241, 228, 0.9) 56%, var(--paper) 62%);
+}
+
+.tpl-registon .hero-birds,
+.tpl-registon .hero-petals {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.tpl-registon .hero-bird {
+  position: absolute;
+  left: -12%;
+  color: #5d6e80;
+  opacity: 0.8;
+  animation: registon-fly linear infinite;
+}
+
+@keyframes registon-fly {
+  0% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(62vw, -26px);
+  }
+  100% {
+    transform: translate(125vw, 6px);
+  }
+}
+
+.tpl-registon .hero-petal {
+  position: absolute;
+  top: -4%;
+  border-radius: 70% 0 70% 0;
+  background: linear-gradient(135deg, #f1a08f, #d9614c);
+  opacity: 0.75;
+  animation: registon-fall linear infinite;
+}
+
+@keyframes registon-fall {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate(24px, 55vh) rotate(160deg);
+  }
+  100% {
+    transform: translate(-12px, 110vh) rotate(320deg);
+  }
+}
+
+.tpl-registon.is-closed .hero-bird,
+.tpl-registon.is-closed .hero-petal {
+  animation-play-state: paused;
+}
+
+.tpl-registon .hero-content {
+  position: relative;
+  width: 100%;
+  padding: 0 1.5rem max(2rem, env(safe-area-inset-bottom));
+}
+
+.tpl-registon .guest-greeting {
+  margin-bottom: 0.6rem;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--ink-soft);
+}
+
+.tpl-registon .guest-greeting strong {
+  color: var(--lapis);
+  font-weight: 600;
+}
+
+.tpl-registon .hero-eyebrow {
+  font-family: var(--caps);
+  font-size: 0.78rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.tpl-registon .hero-names {
+  margin: 0.9rem 0 0.8rem;
+  font-size: clamp(2.9rem, 13vw, 4.8rem);
+  text-shadow: 0 2px 18px rgba(248, 241, 228, 0.9);
+}
+
+.tpl-registon .hero-date {
+  font-family: var(--caps);
+  font-size: 1rem;
+  letter-spacing: 0.18em;
+  color: var(--ink);
+}
+
+.tpl-registon .scroll-cue {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.8rem;
+  color: var(--gold);
+  font-family: var(--caps);
+  font-size: 0.66rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.tpl-registon .scroll-mouse {
+  position: relative;
+  width: 22px;
+  height: 34px;
+  border: 1.5px solid var(--gold);
+  border-radius: 12px;
+}
+
+.tpl-registon .scroll-mouse::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 4px;
+  height: 7px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--gold);
+  animation: registon-scroll 1.8s ease-in-out infinite;
+}
+
+@keyframes registon-scroll {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* ---------- Bo'limlar ---------- */
+
+.tpl-registon .invitation > section:not(.hero),
+.tpl-registon .invitation > footer {
+  position: relative;
+  padding: 4.2rem max(1.4rem, calc((100% - 560px) / 2)) 0;
+  text-align: center;
+}
+
+.tpl-registon .reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.tpl-registon .reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+.tpl-registon .star-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  color: var(--turq);
+}
+
+.tpl-registon .star-divider > span {
+  width: 56px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--gold));
+}
+
+.tpl-registon .star-divider > span:last-child {
+  background: linear-gradient(to left, transparent, var(--gold));
+}
+
+.tpl-registon .star-divider-star {
+  width: 15px;
+  height: 15px;
+}
+
+.tpl-registon .section-title {
+  margin: 0.9rem 0 1.5rem;
+  font-family: var(--caps);
+  font-weight: 400;
+  font-size: 1.5rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--lapis);
+}
+
+.tpl-registon .muted {
+  color: var(--ink-soft);
+}
+
+/* ---------- Maktub va peshtoq rasm ---------- */
+
+.tpl-registon .letter-wrap {
+  padding-top: 3.2rem !important;
+}
+
+.tpl-registon .arch {
+  position: relative;
+  z-index: 2;
+  width: min(62vw, 250px);
+  aspect-ratio: 3 / 4.1;
+  margin: 0 auto -2.6rem;
+  background: repeating-linear-gradient(45deg, #3f8f97 0 6px, #2c4f7c 6px 9px);
+  filter: drop-shadow(0 18px 24px rgba(44, 79, 124, 0.3));
+}
+
+.tpl-registon .arch-gold {
+  position: absolute;
+  inset: 7px;
+  background: linear-gradient(160deg, #e6c98c, #b98d42 60%, #e1c180);
+}
+
+.tpl-registon .arch img {
+  position: absolute;
+  inset: 11px;
+  width: calc(100% - 22px);
+  height: calc(100% - 22px);
+  object-fit: cover;
+}
+
+.tpl-registon .letter {
+  position: relative;
+  padding: 4.2rem 1.9rem 2.6rem;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fffcf6, var(--card));
+  border: 1px solid rgba(195, 154, 82, 0.55);
+  border-radius: 4px;
+  box-shadow: 0 26px 50px -32px rgba(44, 79, 124, 0.45);
+}
+
+.tpl-registon .letter::before {
+  content: "";
+  position: absolute;
+  inset: 18px 9px;
+  border: 1px solid rgba(195, 154, 82, 0.35);
+  pointer-events: none;
+}
+
+.tpl-registon .letter--art {
+  min-height: 0;
+  aspect-ratio: 2 / 3;
+  padding: 22% 15% 20%;
+  background-color: transparent;
+  background-size: cover;
+  background-position: center;
+  border: 0;
+  box-shadow: none;
+}
+
+.tpl-registon .letter--art::before {
+  display: none;
+}
+
+.tpl-registon .letter-band {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 10px;
+}
+
+.tpl-registon .letter-band--top {
+  top: 0;
+}
+
+.tpl-registon .letter-band--bottom {
+  bottom: 0;
+}
+
+.tpl-registon .letter-sprig {
+  position: absolute;
+  width: 74px;
+  height: 74px;
+  opacity: 0.95;
+}
+
+.tpl-registon .letter-sprig--tl {
+  top: 16px;
+  left: 6px;
+}
+
+.tpl-registon .letter-sprig--br {
+  right: 6px;
+  bottom: 16px;
+  transform: rotate(180deg);
+}
+
+.tpl-registon .letter-title {
+  margin-bottom: 1rem;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 2rem;
+  line-height: 1.15;
+  color: var(--lapis);
+}
+
+.tpl-registon .letter-text p {
+  margin: 0 0 0.9rem;
+  font-size: 1.08rem;
+  line-height: 1.68;
+  color: var(--ink-soft);
+}
+
+.tpl-registon .letter-star {
+  width: 18px;
+  height: 18px;
+  margin-top: 0.4rem;
+  color: var(--gold);
+}
+
+/* ---------- Sana va sanoq ---------- */
+
+.tpl-registon .date-card {
+  position: relative;
+  width: min(100%, 270px);
+  margin: 0 auto;
+  padding: 2.6rem 1rem 1.5rem;
+  background: var(--card);
+  border: 1px solid rgba(195, 154, 82, 0.6);
+  border-radius: 140px 140px 10px 10px;
+  box-shadow: 0 22px 40px -30px rgba(44, 79, 124, 0.5);
+}
+
+.tpl-registon .date-card::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(63, 143, 151, 0.35);
+  border-radius: 134px 134px 6px 6px;
+  pointer-events: none;
+}
+
+.tpl-registon .date-weekday,
+.tpl-registon .date-year {
+  font-family: var(--caps);
+  font-size: 0.8rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.tpl-registon .date-day {
+  margin-top: 0.5rem;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 5.4rem;
+  line-height: 1;
+  color: var(--lapis);
+}
+
+.tpl-registon .date-month {
+  margin-bottom: 0.5rem;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 2.1rem;
+  line-height: 1.1;
+  color: var(--lapis);
+  text-transform: capitalize;
+}
+
+.tpl-registon .date-caption {
+  margin: 2.2rem 0 1.1rem;
+  font-family: var(--caps);
+  font-size: 0.78rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--turq);
+}
+
+.tpl-registon .countdown {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.6rem;
+  max-width: 390px;
+  margin: 0 auto;
+}
+
+.tpl-registon .tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem 0 0.7rem;
+  background: var(--card);
+  border: 1.5px solid rgba(63, 143, 151, 0.55);
+  border-radius: 10px;
+}
+
+.tpl-registon .tile-star {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 15px;
+  height: 15px;
+  margin-left: -7.5px;
+  padding: 1px;
+  background: var(--paper);
+  color: var(--gold);
+}
+
+.tpl-registon .tile-value {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--lapis);
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-registon .tile small {
+  margin-top: 0.3rem;
+  font-family: var(--caps);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.tpl-registon .date .outline-button {
+  margin-top: 1.6rem;
+}
+
+/* ---------- Dastur ---------- */
+
+.tpl-registon .timeline {
+  position: relative;
+  max-width: 360px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.tpl-registon .timeline::before {
+  content: "";
+  position: absolute;
+  top: 0.8rem;
+  bottom: 0.8rem;
+  left: 79px;
+  width: 1px;
+  background: rgba(195, 154, 82, 0.55);
+}
+
+.tpl-registon .timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 64px 32px 1fr;
+  align-items: center;
+  padding: 0.6rem 0;
+}
+
+.tpl-registon .timeline-time {
+  font-family: var(--caps);
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  color: var(--lapis);
+  text-align: right;
+}
+
+.tpl-registon .timeline-star {
+  justify-self: center;
+  width: 15px;
+  height: 15px;
+  padding: 1px;
+  background: var(--paper);
+  color: var(--turq);
+}
+
+.tpl-registon .timeline-title {
+  font-size: 1.05rem;
+}
+
+/* ---------- Manzil ---------- */
+
+.tpl-registon .venue-photo {
+  max-width: 380px;
+  margin: 0 auto 1.4rem;
+  overflow: hidden;
+  border-radius: 120px 120px 14px 14px;
+  border: 1px solid rgba(195, 154, 82, 0.55);
+}
+
+.tpl-registon .venue-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.tpl-registon .venue-name {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 2rem;
+  line-height: 1.15;
+  color: var(--lapis);
+}
+
+.tpl-registon .venue-line {
+  margin-top: 0.35rem;
+  color: var(--ink-soft);
+}
+
+.tpl-registon .map {
+  height: 260px;
+  margin: 1.6rem auto 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 20px 36px -28px rgba(44, 79, 124, 0.6);
+  background: #efe3cc;
+}
+
+.tpl-registon .map iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.tpl-registon .button-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+  margin-top: 1.4rem;
+}
+
+/* ---------- Tugmalar va forma ---------- */
+
+.tpl-registon .solid-button,
+.tpl-registon .outline-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.9rem 1.7rem;
+  border-radius: 999px;
+  font-family: var(--caps);
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.2s ease, background 0.2s ease;
+}
+
+.tpl-registon .solid-button {
+  border: 0;
+  background: var(--lapis);
+  color: #fdf6e8;
+  box-shadow: 0 12px 24px -16px rgba(33, 59, 94, 0.9);
+}
+
+.tpl-registon .solid-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tpl-registon .solid-button--wide {
+  width: 100%;
+}
+
+.tpl-registon .outline-button {
+  border: 1px solid rgba(44, 79, 124, 0.5);
+  background: transparent;
+  color: var(--lapis);
+}
+
+.tpl-registon .text-link {
+  margin-top: 0.8rem;
+  border: 0;
+  background: none;
+  color: var(--lapis);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.tpl-registon .form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 420px;
+  margin: 1.4rem auto 0;
+  text-align: left;
+}
+
+.tpl-registon .field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tpl-registon .field > span {
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+.tpl-registon .field--row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tpl-registon .input {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fffcf6;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.02rem;
+}
+
+.tpl-registon .input:focus {
+  outline: none;
+  border-color: var(--turq);
+  box-shadow: 0 0 0 3px rgba(63, 143, 151, 0.15);
+}
+
+.tpl-registon textarea.input {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.tpl-registon .choice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fffcf6;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.tpl-registon .choice-dot {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.7;
+}
+
+.tpl-registon .choice.is-active {
+  border-color: var(--lapis);
+  background: var(--lapis);
+  color: #fdf6e8;
+}
+
+.tpl-registon .choice.is-active .choice-dot {
+  opacity: 1;
+  box-shadow: inset 0 0 0 4px var(--lapis), inset 0 0 0 9px #fdf6e8;
+}
+
+.tpl-registon .stepper {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fffcf6;
+}
+
+.tpl-registon .stepper button {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--lapis);
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.tpl-registon .stepper button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.tpl-registon .stepper output {
+  min-width: 2rem;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.35rem;
+  text-align: center;
+  color: var(--lapis);
+}
+
+.tpl-registon .form-error {
+  color: var(--pom);
+  font-size: 0.95rem;
+}
+
+.tpl-registon .thanks {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 2.4rem;
+  color: var(--lapis);
+}
+
+/* ---------- To'yona ---------- */
+
+.tpl-registon .gift-card {
+  position: relative;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 2.2rem 1.4rem 1.6rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(135deg, #eef5f3, #fbefe6);
+}
+
+.tpl-registon .gift-card .tile-band {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 8px;
+}
+
+.tpl-registon .gift-number {
+  margin: 1rem 0 0.3rem;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.8rem;
+  letter-spacing: 0.08em;
+  color: var(--lapis);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tpl-registon .gift-holder {
+  margin-bottom: 1.1rem;
+  font-family: var(--caps);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  color: var(--ink-soft);
+}
+
+.tpl-registon .gift-card .outline-button {
+  margin-top: 0.4rem;
+}
+
+/* ---------- Tilaklar ---------- */
+
+.tpl-registon .wish-item {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--turq);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.tpl-registon .wish-name {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.45rem;
+  line-height: 1.2;
+  color: var(--lapis);
+}
+
+.tpl-registon .wish-text {
+  margin-top: 0.2rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tpl-registon .wish-empty {
+  margin-top: 1.4rem;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+/* ---------- Oxirgi ekran ---------- */
+
+.tpl-registon .invitation > footer {
+  padding-bottom: 5rem;
+}
+
+.tpl-registon .footer-garland {
+  display: block;
+  width: min(92%, 460px);
+  margin: 0 auto 1.2rem;
+}
+
+.tpl-registon .footer-note {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 2.2rem;
+  line-height: 1.15;
+  color: var(--lapis);
+}
+
+.tpl-registon .footer-names {
+  margin-top: 1.2rem;
+  font-size: 1.9rem;
+}
+
+.tpl-registon .footer-date {
+  margin-top: 0.6rem;
+  font-family: var(--caps);
+  font-size: 0.85rem;
+  letter-spacing: 0.22em;
+  color: var(--ink-soft);
+}
+
+/* ---------- Musiqa tugmasi ---------- */
+
+.tpl-registon .music-toggle {
+  position: fixed;
+  z-index: 40;
+  right: 1.1rem;
+  bottom: max(1.1rem, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: rgba(255, 250, 241, 0.92);
+  color: var(--lapis);
+  cursor: pointer;
+  box-shadow: 0 12px 24px -14px rgba(33, 59, 94, 0.7);
+}
+
+.tpl-registon .music-toggle svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.tpl-registon .music-toggle.is-playing::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 1px solid rgba(63, 143, 151, 0.5);
+  border-radius: 50%;
+  animation: registon-pulse 2.2s ease-out infinite;
+}
+
+@keyframes registon-pulse {
+  0% {
+    opacity: 1;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+
+/* Kompyuterda: tik rasmlar kattalashib ketmasligi uchun taklifnoma telefon
+   kengligidagi ustunda, atrofida xiralashtirilgan manzara */
+@media (min-width: 720px) {
+  .tpl-registon {
+    position: relative;
+    background: #3a3029;
+  }
+
+  .tpl-registon::before {
+    content: "";
+    position: fixed;
+    inset: -60px;
+    background-image: var(--scene);
+    background-size: cover;
+    background-position: center;
+    filter: blur(24px) brightness(0.8) saturate(0.9);
+    pointer-events: none;
+  }
+
+  .tpl-registon .invitation {
+    position: relative;
+    max-width: 500px;
+    margin: 0 auto;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.55), transparent 40%),
+      var(--paper);
+    box-shadow: 0 0 90px -20px rgba(20, 10, 4, 0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tpl-registon .hero-bird,
+  .tpl-registon .hero-petal,
+  .tpl-registon .gate-open::after,
+  .tpl-registon .scroll-mouse::after,
+  .tpl-registon .music-toggle.is-playing::after {
+    animation: none;
+  }
+
+  .tpl-registon .hero-petal,
+  .tpl-registon .hero-bird {
+    display: none;
+  }
+
+  .tpl-registon .hero-scene {
+    transition: none;
+  }
+}

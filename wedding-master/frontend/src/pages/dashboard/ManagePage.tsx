@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { QRCodeCanvas } from "qrcode.react";
 import { api, ApiError, uploadReceipt } from "../../lib/api";
 import { PAYMENT_CONTACT, PAYMENT_PRICE, inviteLabel, inviteUrl } from "../../lib/site";
@@ -11,21 +11,30 @@ import { Notice, PButton, PLink, Spinner } from "../../platform/ui";
 import { CopyButton, StatusBadge, daysUntil, formatDate, formatDateTime, linkVisible } from "./shared";
 import { withBase } from "../../lib/base";
 import { VideoCard } from "./VideoCard";
+import { GuestLinksTab } from "./GuestLinksTab";
+import { PromoCode, TelegramCard, TrialCard } from "./OwnerCards";
 
-type Tab = "umumiy" | "mehmonlar" | "tilaklar" | "ulashish";
+type Tab = "umumiy" | "mehmonlar" | "havolalar" | "tilaklar" | "ulashish";
 
-const TABS: { key: Tab; label: string }[] = [
+/** short — telefonda (uch ustunli tugmaga sig'sin) */
+const TABS: { key: Tab; label: string; short?: string }[] = [
   { key: "umumiy", label: "Umumiy" },
   { key: "mehmonlar", label: "Mehmonlar" },
+  { key: "havolalar", label: "Ismli havolalar" },
   { key: "tilaklar", label: "Tilaklar" },
-  { key: "ulashish", label: "Ulashish va QR" },
+  { key: "ulashish", label: "Ulashish va QR", short: "Ulashish" },
 ];
 
 export function ManagePage() {
   const { id = "" } = useParams();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
-  const [inv, setInv] = useState<OwnedInvitation | null>(null);
+  const location = useLocation();
+  // Wizard nashrdan keyin javobni o'zi uzatadi — birinchi chizish so'rovni kutmaydi
+  const [inv, setInv] = useState<OwnedInvitation | null>(() => {
+    const passed = (location.state as { inv?: OwnedInvitation } | null)?.inv;
+    return passed?.id === id ? passed : null;
+  });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const tab = (TABS.find((t) => t.key === params.get("tab"))?.key ?? "umumiy") as Tab;
@@ -38,6 +47,13 @@ export function ManagePage() {
   }, [id]);
 
   useEffect(reload, [reload]);
+
+  // Mehmonlar va tilaklar ro'yxati oldindan — tabga o'tganda kutilmaydi
+  useEffect(() => {
+    if (!id) return;
+    prefetchOwnerList(`/invitations/${id}/rsvps`);
+    prefetchOwnerList(`/invitations/${id}/wishes`);
+  }, [id]);
 
   // Tasdiq kutilayotganda holatni har 10 soniyada tekshiramiz — admin
   // tasdiqlashi bilan havola sahifani yangilamasdan paydo bo'ladi
@@ -129,7 +145,7 @@ export function ManagePage() {
 
         {(isNew || justApproved) && inv.status === "published" && (
           <div className="mt-6 overflow-hidden rounded-[1.75rem] bg-rose px-6 py-7 text-ivory sm:px-8">
-            <p className="font-display text-3xl font-semibold">🎉 Taklifnomangiz nashr qilindi!</p>
+            <p className="font-display text-3xl font-semibold">Taklifnomangiz nashr qilindi</p>
             <p className="mt-1 text-sm text-ivory/80">Havolani nusxalang va mehmonlarga yuboring.</p>
             <div className="mt-4 flex max-w-xl items-center gap-2 rounded-xl bg-ivory/15 py-1.5 pl-4 pr-1.5">
               <span className="min-w-0 flex-1 truncate font-mono text-sm">{inviteLabel(inv.slug)}</span>
@@ -145,17 +161,23 @@ export function ManagePage() {
           </div>
         )}
 
-        <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-center">
-          <TemplateThumb
-            template={inv.template}
-            groom={inv.groomName}
-            bride={inv.brideName}
-            date={formatDate(inv.date)}
-            className="h-28 w-28 shrink-0 rounded-3xl"
-          />
+        <div className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
+          <div className="flex min-w-0 flex-1 items-center gap-4 sm:gap-6">
+          {/* Miniatyura 300×400 da chiziladi va kichraytiriladi — kichik o'lchamda yozuvlar ustma-ust tushmasin */}
+          <div className="relative h-[96px] w-[72px] shrink-0 overflow-hidden rounded-2xl border border-ink/10 sm:h-[112px] sm:w-[84px]">
+            <div className="absolute left-0 top-0 h-[400px] w-[300px] origin-top-left scale-[0.24] sm:scale-[0.28]">
+              <TemplateThumb
+                template={inv.template}
+                groom={inv.groomName}
+                bride={inv.brideName}
+                date={formatDate(inv.date)}
+                className="h-full w-full"
+              />
+            </div>
+          </div>
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-3">
-              <h1 className="font-display text-4xl font-semibold text-ink">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <h1 className="font-display text-3xl font-semibold leading-tight text-ink sm:text-4xl">
                 {inv.groomName} & {inv.brideName}
               </h1>
               <StatusBadge status={inv.status} review={inv.review} />
@@ -164,14 +186,25 @@ export function ManagePage() {
               {inv.eventTitle} · {formatDate(inv.date)}, {inv.time} · {inv.venueName} · «{TEMPLATES[inv.template]?.name}» shabloni
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {linkVisible(inv) && (
-              <a href={withBase(inv.slug)} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center rounded-full px-4 text-sm font-semibold text-ink/60 hover:text-ink">
+          </div>
+          {/* Telefonda uchta tugma bitta tekis qatorda */}
+          <div className="flex flex-wrap gap-2 [&>*]:flex-auto sm:[&>*]:flex-none">
+            {(linkVisible(inv) || inv.trial) && (
+              <a
+                href={withBase(inv.slug)}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-full border border-ink/15 bg-white px-3 text-[13px] font-semibold text-ink hover:border-ink/40 sm:h-11 sm:border-0 sm:bg-transparent sm:px-4 sm:text-sm sm:text-ink/60 sm:hover:text-ink"
+              >
                 Ochish ↗
               </a>
             )}
-            <PLink to={`/kabinet/${inv.id}/tahrirlash`} variant="secondary">Tahrirlash</PLink>
+            <PLink to={`/kabinet/${inv.id}/tahrirlash`} variant="secondary" size="sm" className="whitespace-nowrap sm:h-11 sm:px-5 sm:text-sm">
+              Tahrirlash
+            </PLink>
             <PButton
+              size="sm"
+              className="whitespace-nowrap sm:h-11 sm:px-5 sm:text-sm"
               variant={inv.status === "published" ? "secondary" : "primary"}
               loading={busy}
               disabled={inv.status !== "published" && inv.review === "pending"}
@@ -190,23 +223,28 @@ export function ManagePage() {
 
         {error && <div className="mt-4"><Notice>{error}</Notice></div>}
 
-        <div className="mt-8 flex gap-1 overflow-x-auto border-b border-ink/10">
+        {/* Telefonda beshta bo'lim ikki qatorda (hammasi ko'rinsin), kattaroq ekranda chiziqli tab'lar */}
+        <div className="mt-6 grid grid-cols-3 gap-2 sm:mt-8 sm:flex sm:gap-1 sm:overflow-x-auto sm:border-b sm:border-ink/10">
           {TABS.map((t) => (
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
-              className={`-mb-px shrink-0 border-b-2 px-4 py-3 text-sm font-semibold transition-colors ${
-                tab === t.key ? "border-rose text-ink" : "border-transparent text-ink/45 hover:text-ink"
+              className={`h-10 rounded-full px-2 text-[13px] font-semibold transition-colors sm:-mb-px sm:h-auto sm:shrink-0 sm:rounded-none sm:border-b-2 sm:px-4 sm:py-3 sm:text-sm ${
+                tab === t.key
+                  ? "bg-ink text-ivory sm:border-rose sm:bg-transparent sm:text-ink"
+                  : "bg-white text-ink/60 ring-1 ring-ink/10 sm:border-transparent sm:bg-transparent sm:text-ink/45 sm:ring-0 sm:hover:text-ink"
               }`}
             >
-              {t.label}
+              <span className="sm:hidden">{t.short ?? t.label}</span>
+              <span className="hidden sm:inline">{t.label}</span>
             </button>
           ))}
         </div>
 
         <div className="py-8">
-          {tab === "umumiy" && <OverviewTab inv={inv} onRemove={() => void remove()} />}
+          {tab === "umumiy" && <OverviewTab inv={inv} onRemove={() => void remove()} onChange={setInv} onReload={reload} />}
           {tab === "mehmonlar" && <GuestsTab inv={inv} />}
+          {tab === "havolalar" && <GuestLinksTab inv={inv} />}
           {tab === "tilaklar" && <WishesTab inv={inv} onChange={reload} />}
           {tab === "ulashish" && <ShareTab inv={inv} />}
         </div>
@@ -225,11 +263,27 @@ function StatCard({ label, value, hint }: { label: string; value: number | strin
   );
 }
 
-function OverviewTab({ inv, onRemove }: { inv: OwnedInvitation; onRemove: () => void }) {
+function OverviewTab({
+  inv,
+  onRemove,
+  onChange,
+  onReload,
+}: {
+  inv: OwnedInvitation;
+  onRemove: () => void;
+  onChange: (next: OwnedInvitation) => void;
+  onReload: () => void;
+}) {
   const s = inv.stats ?? { wishes: 0, replies: 0, coming: 0, declined: 0 };
   const left = daysUntil(inv.date);
   return (
     <div className="flex flex-col gap-8">
+      {(inv.trial || inv.telegram) && (
+        <div className="grid gap-4 md:grid-cols-2">
+          <TrialCard inv={inv} />
+          <TelegramCard inv={inv} onChange={onChange} onReload={onReload} />
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Ochildi" value={inv.openCount} hint="kirish tugmasi bosilgan" />
         <StatCard label="Keladi" value={s.coming} hint={`${s.replies} ta javobdan, mehmonlar soni`} />
@@ -241,9 +295,9 @@ function OverviewTab({ inv, onRemove }: { inv: OwnedInvitation; onRemove: () => 
         <div className="rounded-3xl border border-ink/10 bg-white p-6">
           <p className="text-sm font-bold text-ink">Bo'limlar</p>
           <ul className="mt-3 flex flex-col gap-2 text-sm text-ink/70">
-            <li>{inv.features.rsvp ? "✅" : "▫️"} Kelaman / kela olmayman</li>
-            <li>{inv.features.wishes ? "✅" : "▫️"} Tilaklar devori · {s.wishes} ta tilak</li>
-            <li>{inv.features.gift ? "✅" : "▫️"} To'yona (karta raqami)</li>
+            <li><FeatureMark on={inv.features.rsvp} /> Kelaman / kela olmayman</li>
+            <li><FeatureMark on={inv.features.wishes} /> Tilaklar devori · {s.wishes} ta tilak</li>
+            <li><FeatureMark on={inv.features.gift} /> To'yona (karta raqami)</li>
           </ul>
           <PLink to={`/kabinet/${inv.id}/tahrirlash`} variant="secondary" size="sm" className="mt-5">
             O'zgartirish
@@ -263,15 +317,55 @@ function OverviewTab({ inv, onRemove }: { inv: OwnedInvitation; onRemove: () => 
   );
 }
 
+/*
+ * Kabinet ro'yxatlari (mehmonlar, tilaklar) sahifa davomida xotirada turadi:
+ * tabga qaytganda darhol chiqadi va orqada yangilanadi.
+ */
+const ownerLists = new Map<string, unknown[]>();
+const ownerListRequests = new Map<string, Promise<unknown[]>>();
+
+function fetchOwnerList<T>(path: string): Promise<T[]> {
+  let request = ownerListRequests.get(path) as Promise<T[]> | undefined;
+  if (!request) {
+    request = api<T[]>(path).then((list) => {
+      ownerLists.set(path, list);
+      return list;
+    });
+    const done = () => ownerListRequests.delete(path);
+    request.then(done, done);
+    ownerListRequests.set(path, request);
+  }
+  return request;
+}
+
+function prefetchOwnerList(path: string): void {
+  fetchOwnerList(path).catch(() => {});
+}
+
 function useOwnerList<T>(path: string) {
-  const [items, setItems] = useState<T[] | null>(null);
+  const [items, setItemsState] = useState<T[] | null>(() => (ownerLists.get(path) as T[] | undefined) ?? null);
   const [error, setError] = useState<string | null>(null);
-  const load = useCallback(() => {
-    api<T[]>(path)
-      .then(setItems)
-      .catch((err) => setError(err instanceof ApiError ? err.message : "Yuklab bo'lmadi"));
+  useEffect(() => {
+    let active = true;
+    setItemsState((ownerLists.get(path) as T[] | undefined) ?? null);
+    fetchOwnerList<T>(path)
+      .then((list) => active && setItemsState(list))
+      .catch((err) => active && setError(err instanceof ApiError ? err.message : "Yuklab bo'lmadi"));
+    return () => {
+      active = false;
+    };
   }, [path]);
-  useEffect(load, [load]);
+  const setItems = useCallback(
+    (update: (prev: T[] | null) => T[] | null) => {
+      setItemsState((prev) => {
+        const next = update(prev);
+        if (next) ownerLists.set(path, next);
+        else ownerLists.delete(path);
+        return next;
+      });
+    },
+    [path]
+  );
   return { items, error, setItems };
 }
 
@@ -291,7 +385,7 @@ function GuestsTab({ inv }: { inv: OwnedInvitation }) {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           {([
             ["all", `Hammasi · ${items.length}`],
             ["yes", `Keladi · ${items.filter((r) => r.attending).length}`],
@@ -300,7 +394,7 @@ function GuestsTab({ inv }: { inv: OwnedInvitation }) {
             <button
               key={key}
               onClick={() => setFilter(key)}
-              className={`h-9 rounded-full px-4 text-[13px] font-semibold ${filter === key ? "bg-ink text-ivory" : "bg-white text-ink/60 ring-1 ring-ink/10"}`}
+              className={`h-9 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold ${filter === key ? "bg-ink text-ivory" : "bg-white text-ink/60 ring-1 ring-ink/10"}`}
             >
               {label}
             </button>
@@ -444,7 +538,7 @@ function ReviewBanner({ inv, onChange }: { inv: OwnedInvitation; onChange: (next
   const price = payment?.price ?? PAYMENT_PRICE;
   return (
     <div className="mt-6 rounded-[1.75rem] bg-amber-50 px-6 py-7 text-amber-900 ring-1 ring-amber-200 sm:px-8">
-      <p className="font-display text-3xl font-semibold">💳 Faollashtirish uchun to'lov qiling</p>
+      <p className="font-display text-3xl font-semibold">Faollashtirish uchun to'lov qiling</p>
       <p className="mt-1 text-sm text-amber-900/75">
         Summani kartaga o'tkazing va chekni shu yerga yuklang. Tasdiqlangach, havola shu sahifada o'zi paydo bo'ladi.
       </p>
@@ -459,9 +553,17 @@ function ReviewBanner({ inv, onChange }: { inv: OwnedInvitation; onChange: (next
             </div>
           )}
           <div className="border-t border-amber-200" />
+          {payment.discount && payment.basePrice && (
+            <p className="text-sm text-amber-900/75">
+              Narx {payment.basePrice}, promo-kod chegirmasi: −{payment.discount}
+            </p>
+          )}
           <PaymentRow label="O'tkaziladigan summa" value={price} copy={price.replace(/\D/g, "")} large />
         </div>
       )}
+      <div className="mt-4">
+        <PromoCode inv={inv} onChange={onChange} />
+      </div>
 
       <p className="mt-5 text-sm font-semibold text-amber-950">To'lov cheki (rasm yoki PDF)</p>
       <input
@@ -478,7 +580,7 @@ function ReviewBanner({ inv, onChange }: { inv: OwnedInvitation; onChange: (next
       {inv.receipt ? (
         <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-900 ring-1 ring-emerald-200">
           <span>
-            <b>✅ Chek yuborildi, tekshirilmoqda.</b>
+            <b>Chek yuborildi, tekshirilmoqda.</b>
             <br />
             Tasdiqlangach, havola shu yerda chiqadi.
           </span>
@@ -498,7 +600,7 @@ function ReviewBanner({ inv, onChange }: { inv: OwnedInvitation; onChange: (next
           onClick={() => inputRef.current?.click()}
           className="mt-2 flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-amber-300 bg-white/60 p-4 text-left transition-colors hover:border-amber-500 disabled:opacity-70"
         >
-          <span aria-hidden="true" className="text-2xl">🧾</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-amber-700"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>
           <span>
             <span className="block text-sm font-semibold text-amber-950">
               {progress === null ? "Chekni tanlang" : progress < 1 ? `Yuklanmoqda ${Math.round(progress * 100)}%` : "Saqlanmoqda..."}
@@ -527,6 +629,15 @@ function ShareTab({ inv }: { inv: OwnedInvitation }) {
     a.download = `${inv.slug}-qr.png`;
     a.click();
   };
+
+  if (!linkVisible(inv) && inv.trial) {
+    return (
+      <div className="flex max-w-2xl flex-col gap-4">
+        <Notice tone="info">To'lov tasdiqlangach shu yerda havola, QR kod va video taklifnoma chiqadi. Hozircha sinov havolasidan foydalaning.</Notice>
+        <TrialCard inv={inv} />
+      </div>
+    );
+  }
 
   if (!linkVisible(inv)) {
     return (
@@ -593,5 +704,13 @@ function ShareTab({ inv }: { inv: OwnedInvitation }) {
         </PButton>
       </section>
     </div>
+  );
+}
+
+function FeatureMark({ on }: { on: boolean }) {
+  return on ? (
+    <span className="inline-block w-4 font-bold text-emerald-700" aria-label="yoqilgan">✓</span>
+  ) : (
+    <span className="inline-block w-4 text-ink/30" aria-label="o'chiq">–</span>
   );
 }

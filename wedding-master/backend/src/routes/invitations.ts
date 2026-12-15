@@ -12,6 +12,12 @@ import {
   deleteInvitationWish,
   listInvitationRsvps,
   uploadReceipt,
+  setPromoCode,
+  disconnectTelegram,
+  listGuests,
+  addGuests,
+  renameGuest,
+  deleteGuest,
 } from '../controllers/invitationsController';
 import { createVideo, getVideo, serveVideo } from '../controllers/videoController';
 import { GALLERY_MAX, SELECTABLE_TEMPLATE_KEYS, TEMPLATE_KEYS } from '../models/Invitation';
@@ -61,6 +67,7 @@ function invitationRules(partial: boolean) {
     body('gallery.*').isString().isLength({ max: 500 }),
     body('hideFromShowcase').optional().isBoolean(),
     body('ref').optional({ values: 'falsy' }).isString().isLength({ max: 60 }),
+    body('partner').optional({ values: 'falsy' }).isString().isLength({ max: 30 }),
     body('features.wishes').optional().isBoolean(),
     body('features.rsvp').optional().isBoolean(),
     body('features.gift').optional().isBoolean(),
@@ -82,6 +89,12 @@ router.post('/:id/receipt', acceptReceipt, uploadReceipt);
 router.get('/:id/wishes', listInvitationWishes);
 router.delete('/:id/wishes/:wishId', deleteInvitationWish);
 router.get('/:id/rsvps', listInvitationRsvps);
+router.post('/:id/promo', [body('code').optional().isString().isLength({ max: 30 })], handleValidation, setPromoCode);
+router.delete('/:id/telegram', disconnectTelegram);
+router.get('/:id/guests', listGuests);
+router.post('/:id/guests', [body('names').isArray({ min: 1, max: 500 }).withMessage("Ismlar ro'yxati kerak")], handleValidation, addGuests);
+router.patch('/:id/guests/:guestId', [body('name').isString().isLength({ max: 120 })], handleValidation, renameGuest);
+router.delete('/:id/guests/:guestId', deleteGuest);
 router.get('/:id/video', getVideo);
 router.post('/:id/video', createVideo);
 

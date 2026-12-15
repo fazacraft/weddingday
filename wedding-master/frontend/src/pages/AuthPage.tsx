@@ -108,6 +108,14 @@ export function AuthPage({ mode }: Props) {
             <PButton type="submit" size="lg" loading={busy} className="mt-2 w-full">
               {mode === "login" ? "Kirish" : "Ro'yxatdan o'tish"}
             </PButton>
+            {mode === "register" && (
+              <p className="text-center text-xs leading-relaxed text-ink/50">
+                Ro'yxatdan o'tib,{" "}
+                <Link to="/shartlar" className="underline underline-offset-2 hover:text-ink">foydalanish shartlari</Link> va{" "}
+                <Link to="/maxfiylik" className="underline underline-offset-2 hover:text-ink">maxfiylik siyosati</Link> bilan
+                tanishganingizni tasdiqlaysiz.
+              </p>
+            )}
           </form>
 
           <p className="mt-6 text-center text-sm text-ink/55">

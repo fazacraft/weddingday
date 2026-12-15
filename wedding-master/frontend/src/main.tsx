@@ -5,6 +5,10 @@ import './index.css';
 import App from './App';
 import { LanguageProvider } from './context/LanguageContext';
 import { AuthProvider } from './context/AuthContext';
+import { capturePartnerFromUrl } from './lib/partner';
+
+// Hamkor havolasi (?hamkor=KOD) — router ishga tushishidan oldin eslab qolamiz
+capturePartnerFromUrl();
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Root element not found');

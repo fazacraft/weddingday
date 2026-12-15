@@ -14,6 +14,7 @@ import { PAYMENT_PRICE, slugify } from "../../lib/site";
 import { EMPTY_INVITATION, type InvitationData, type OwnedInvitation } from "../../types/invitation";
 import { switchTemplate, templateTexts } from "../../lib/templateSettings";
 import { activeReferral, rememberReferral } from "../../lib/referral";
+import { activePartnerCode } from "../../lib/partner";
 import { isSelectableTemplate } from "../../templates/registry";
 import { FullPageLoader } from "../../templates/InvitationRenderer";
 import { Logo } from "../../platform/SiteChrome";
@@ -237,10 +238,11 @@ export function BuilderPage({ mode }: Props) {
     try {
       const inv = await api<OwnedInvitation>("/invitations", {
         method: "POST",
-        body: { ...data, status: "published", ref: activeReferral() },
+        body: { ...data, status: "published", ref: activeReferral(), partner: activePartnerCode() },
       });
       clearDraft(CREATE_DRAFT_KEY);
-      navigate(`/kabinet/${inv.id}?yangi=1`);
+      // Javobni kabinetga uzatamiz — u to'lov ma'lumotini qayta so'ramasdan ko'rsatadi
+      navigate(`/kabinet/${inv.id}?yangi=1`, { state: { inv } });
     } catch (err) {
       handleError(err);
     } finally {

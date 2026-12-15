@@ -16,6 +16,7 @@ import {
 } from '../services/telegram';
 import { relayTarget, rememberRelay, type RepliedMessage } from '../services/telegramRelay';
 import { backupSummary, connectBackupChannel, runBackup, type ConnectResult } from '../services/backup';
+import { sendLinkedMessage, verifyTgLinkParam } from '../services/ownerNotify';
 
 const router = Router();
 
@@ -131,21 +132,27 @@ async function handleMessage(msg: NonNullable<TgUpdate['message']>): Promise<voi
   const text = (msg.text ?? '').trim();
   const startArg = /^\/start(?:\s+(\S+))?$/.exec(text)?.[1];
 
-  if (startArg && isValidObjectId(startArg)) {
-    const inv = await Invitation.findById(startArg);
+  // Kabinetdagi imzolangan havola (<id>_<imzo>) — javob va tilaklar shu chatga keladi
+  const signedId = startArg ? verifyTgLinkParam(startArg) : null;
+  const startId = signedId ?? (startArg && isValidObjectId(startArg) ? startArg : null);
+  if (startId) {
+    const inv = await Invitation.findById(startId);
     if (!inv) {
       await sendToChat(msg.chat.id, 'Bu taklifnoma topilmadi. Saytdagi kabinetingizni tekshiring.');
       return;
     }
     inv.ownerTgChatId = msg.chat.id;
+    if (signedId) inv.notifyTgChatId = msg.chat.id;
     await inv.save();
     const names = `${escapeHtml(inv.groomName)} &amp; ${escapeHtml(inv.brideName)}`;
+    if (signedId) await sendLinkedMessage(msg.chat.id, inv);
     if (inv.review === 'approved' || inv.status === 'published') {
-      await sendToChat(msg.chat.id, `<b>${names}</b> taklifnomasi allaqachon faol ✅ Havolani kabinetingizdan oling.`);
+      // Bildirishnoma uchun ulanganda "allaqachon faol" deb takrorlash shart emas
+      if (!signedId) await sendToChat(msg.chat.id, `<b>${names}</b> taklifnomasi allaqachon faol ✅ Havolani kabinetingizdan oling.`);
     } else if (inv.review === 'pending') {
       await sendToChat(msg.chat.id, paymentText(names));
       await notifyApprovalNeeded(inv, 'reminder');
-    } else {
+    } else if (!signedId) {
       await sendToChat(
         msg.chat.id,
         `<b>${names}</b> taklifnomasi hali faollashtirishga yuborilmagan. Kabinetda "Faollashtirish" tugmasini bosing.`

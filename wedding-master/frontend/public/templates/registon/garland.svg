@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 420">
+  <!-- Vaqtinchalik rasm: anor shoxi (bo'lim ajratgichi va oxirgi ekran uchun) -->
+  <defs>
+    <radialGradient id="fruit" cx="0.38" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#e2705f"/>
+      <stop offset="0.6" stop-color="#c2453c"/>
+      <stop offset="1" stop-color="#8f2a24"/>
+    </radialGradient>
+    <symbol id="lf" viewBox="-40 -14 80 28"><path d="M-38 0 Q0 -16 38 0 Q0 16 -38 0 Z"/><path d="M-36 0 H34" stroke="#3e5a30" stroke-width="1.5" fill="none" opacity="0.5"/></symbol>
+    <symbol id="fl" viewBox="-20 -20 40 40">
+      <g fill="#e0603f"><ellipse cx="0" cy="-10" rx="7" ry="10"/><ellipse cx="9.5" cy="-3" rx="7" ry="10" transform="rotate(72 9.5 -3)"/><ellipse cx="6" cy="8" rx="7" ry="10" transform="rotate(144 6 8)"/><ellipse cx="-6" cy="8" rx="7" ry="10" transform="rotate(216 -6 8)"/><ellipse cx="-9.5" cy="-3" rx="7" ry="10" transform="rotate(288 -9.5 -3)"/></g>
+      <circle r="5" fill="#f2c14e"/>
+    </symbol>
+    <symbol id="pm" viewBox="-60 -74 120 134">
+      <circle r="56" fill="url(#fruit)"/>
+      <path d="M-16 -50 L-9 -70 L0 -56 L9 -70 L16 -50 Z" fill="#8f2a24"/>
+      <ellipse cx="-20" cy="-18" rx="14" ry="9" fill="#fff" opacity="0.25" transform="rotate(-35 -20 -18)"/>
+    </symbol>
+  </defs>
+  <path d="M40 270 C300 190 560 300 800 220 C1040 300 1300 190 1560 270" fill="none" stroke="#6d5338" stroke-width="7" stroke-linecap="round"/>
+  <g fill="#6d8f57">
+    <use href="#lf" x="140" y="200" width="90" height="32" transform="rotate(-20 185 216)"/>
+    <use href="#lf" x="300" y="250" width="100" height="36" transform="rotate(25 350 268)"/>
+    <use href="#lf" x="470" y="200" width="96" height="34" transform="rotate(-30 518 217)"/>
+    <use href="#lf" x="1030" y="200" width="96" height="34" transform="rotate(30 1078 217)"/>
+    <use href="#lf" x="1200" y="250" width="100" height="36" transform="rotate(-25 1250 268)"/>
+    <use href="#lf" x="1370" y="200" width="90" height="32" transform="rotate(20 1415 216)"/>
+  </g>
+  <g fill="#87a56c">
+    <use href="#lf" x="230" y="230" width="80" height="28" transform="rotate(40 270 244)"/>
+    <use href="#lf" x="560" y="250" width="84" height="30" transform="rotate(15 602 265)"/>
+    <use href="#lf" x="680" y="150" width="96" height="34" transform="rotate(-50 728 167)"/>
+    <use href="#lf" x="824" y="150" width="96" height="34" transform="rotate(50 872 167)"/>
+    <use href="#lf" x="956" y="250" width="84" height="30" transform="rotate(-15 998 265)"/>
+    <use href="#lf" x="1290" y="230" width="80" height="28" transform="rotate(-40 1330 244)"/>
+  </g>
+  <use href="#pm" x="720" y="140" width="160" height="178"/>
+  <use href="#pm" x="590" y="200" width="110" height="122"/>
+  <use href="#pm" x="900" y="200" width="110" height="122"/>
+  <use href="#fl" x="400" y="200" width="44" height="44"/>
+  <use href="#fl" x="1156" y="200" width="44" height="44"/>
+  <use href="#fl" x="90" y="240" width="36" height="36"/>
+  <use href="#fl" x="1474" y="240" width="36" height="36"/>
+</svg>

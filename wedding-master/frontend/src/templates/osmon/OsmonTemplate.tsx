@@ -1,13 +1,13 @@
 import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useInvitation } from "../shared/InvitationContext";
-import { useCountOpen, useRsvp } from "../shared/useRsvp";
+import { useCountOpen, useGuestNameState, useRsvp } from "../shared/useRsvp";
 import { useWishes } from "../shared/useWishes";
 import { WishesCarousel } from "../shared/WishesCarousel";
 import { UZ_MONTHS, useCountdown } from "../shared/calendar";
 import { useReveal } from "../shared/useReveal";
 import { useSlotFocus } from "../shared/useSlotFocus";
 import { useDeferredAudioPreload } from "../shared/useDeferredAudioPreload";
-import { mediaUrl, PHOTO_WIDTHS } from "../../lib/api";
+import { mediaSrcSet, mediaUrl, PHOTO_WIDTHS } from "../../lib/api";
 import { Cloud, DoodleHeart, EnvelopeDoodle, GoldSeal, HeartPin, HeartShape, SealImage } from "./ornaments";
 import { osmonSamples, resolveOsmonPhotos } from "./photos";
 import { useTemplateSettings } from "../../lib/templateSettings";
@@ -62,6 +62,7 @@ export default function OsmonTemplate() {
     );
     return {
       hero: mediaUrl(raw.hero, PHOTO_WIDTHS.hero),
+      heroSrcSet: mediaSrcSet(raw.hero),
       card: mediaUrl(raw.card, PHOTO_WIDTHS.card),
       venue: mediaUrl(raw.venue, PHOTO_WIDTHS.card),
       gallery: raw.gallery.map((src) => ({ thumb: mediaUrl(src, PHOTO_WIDTHS.thumb), full: mediaUrl(src, PHOTO_WIDTHS.hero) })),
@@ -177,7 +178,15 @@ export default function OsmonTemplate() {
 
       <main className="invitation" aria-hidden={phase === "closed" || phase === "opening"}>
         <section className={`hero${photos.hero ? " hero--photo" : ""}`} data-slot={photos.card ? "cover" : "cover couple"}>
-          {photos.hero && <img className="hero-photo" src={photos.hero} alt={names} />}
+          {photos.hero && (
+            <img
+              className="hero-photo"
+              src={photos.hero}
+              srcSet={photos.heroSrcSet || undefined}
+              sizes={photos.heroSrcSet ? "100vw" : undefined}
+              alt={names}
+            />
+          )}
           <div className="hero-veil" aria-hidden="true" />
           <DoodleHeart className="hero-doodle" />
           <Cloud className="hero-cloud" />
@@ -529,7 +538,7 @@ function OsmonGift() {
 function OsmonRsvp() {
   const { guestName } = useInvitation();
   const { submit, submitting, error, sent, reset } = useRsvp();
-  const [name, setName] = useState(guestName);
+  const [name, setName] = useGuestNameState(guestName);
   const [attending, setAttending] = useState<boolean | null>(null);
   const [guests, setGuests] = useState(1);
 

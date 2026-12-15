@@ -1,6 +1,7 @@
 import type { TemplateKey } from "../types/invitation";
 import { withBase } from "../lib/base";
 import { SealImage } from "../templates/osmon/ornaments";
+import { REGISTON_ART } from "../templates/registon/assets";
 
 interface Props {
   template: TemplateKey;
@@ -173,6 +174,28 @@ export function TemplateThumb({ template, groom = "Mirodil", bride = "Jasmina", 
     );
   }
 
+  if (template === "registon") {
+    return (
+      <div className={`relative overflow-hidden bg-[#5e361d] ${className}`}>
+        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${REGISTON_ART.doors})` }} />
+        <div className="absolute inset-x-[13%] top-1/2 -translate-y-1/2 overflow-hidden rounded-[4px] border border-[#c39a52]/70 bg-[#fffaf1]/95 px-3 pb-3 pt-4 text-center shadow-[0_18px_30px_-14px_rgba(20,10,4,0.7)]">
+          <div className="absolute inset-x-0 top-0 h-[6px]" style={{ background: "repeating-linear-gradient(45deg,#3f8f97 0 5px,#2c4f7c 5px 8px)" }} />
+          <span className="block text-[8px] uppercase tracking-[0.3em] text-[#3f8f97]" style={{ fontFamily: "Marcellus, serif" }}>
+            Taklifnoma
+          </span>
+          <span className="mt-1 block text-[22px] font-semibold italic leading-none text-[#2c4f7c]" style={{ fontFamily: '"Cormorant Garamond", serif' }}>
+            {groom}
+            <span className="block text-[13px] leading-tight text-[#c39a52]">&amp;</span>
+            {bride}
+          </span>
+          <span className="mt-1.5 block text-[9px] tracking-[0.18em] text-[#3b3a45]/70" style={{ fontFamily: "Marcellus, serif" }}>
+            {date}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
   if (template === "yasmin") {
     // G'ilofdagi plastinka — shablonning kirish ekrani
     return (
@@ -267,10 +290,19 @@ export function TemplateThumb({ template, groom = "Mirodil", bride = "Jasmina", 
 
   return (
     <div className={`relative overflow-hidden bg-cream ${className}`}>
-      <img src={withBase("/assets/arc.webp")} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />
+      {/* Kichik nusxalar: asl bezaklar (528 + 212 KB) kartochka uchun ortiqcha */}
       <img
-        src={withBase("/assets/couple.webp")}
+        src={withBase("/assets/arc-thumb.webp")}
         alt=""
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-0 h-full w-full object-cover opacity-30"
+      />
+      <img
+        src={withBase("/assets/couple-thumb.webp")}
+        alt=""
+        loading="lazy"
+        decoding="async"
         className="absolute bottom-0 left-1/2 h-[72%] -translate-x-1/2 object-contain"
       />
       <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-cream via-cream/60 to-transparent" />

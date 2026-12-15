@@ -1,4 +1,4 @@
-export type TemplateKey = "bog" | "anor" | "atirgul" | "kuz" | "osmon" | "yasmin";
+export type TemplateKey = "bog" | "anor" | "atirgul" | "kuz" | "osmon" | "registon" | "yasmin";
 
 /** Galereyadagi rasmlar soni chegarasi (backend'dagi GALLERY_MAX bilan bir xil). */
 export const GALLERY_MAX = 6;
@@ -54,6 +54,16 @@ export interface InvitationData {
 export interface PublicInvitation extends InvitationData {
   id: string;
   status: "draft" | "published";
+  /** To'lanmagan taklifnoma: kim ko'ryapti (nashr qilinganida bo'lmaydi) */
+  viewer?: "owner" | "admin" | "guest";
+  /** Sinov havolasi holati — faqat egasi va adminga */
+  trial?: TrialInfo;
+}
+
+/** To'lovgacha havola shuncha qurilmada ochiladi; used — nechtasida ochilgan. */
+export interface TrialInfo {
+  used: number;
+  limit: number;
 }
 
 export interface InvitationStats {
@@ -71,10 +81,18 @@ export interface OwnedInvitation extends PublicInvitation {
   reviewRequestedAt?: string;
   /** Saytda yuklangan to'lov cheki */
   receipt?: { contentType: string; uploadedAt: string };
-  /** To'lov kutilayotganda: karta va summa */
-  payment?: { card: string; holder?: string; bank?: string; price: string };
+  /** To'lov kutilayotganda: karta va summa (hamkor chegirmasi bo'lsa basePrice/discount) */
+  payment?: { card: string; holder?: string; bank?: string; price: string; basePrice?: string; discount?: string };
+  /** Qo'llangan hamkor promo-kodi */
+  partner?: { code: string; discount: number };
+  /** Promo-kodni hali o'zgartirish mumkin (to'lov tasdiqlanmagan) */
+  promoEditable?: boolean;
   /** Tasdiq kechiksa yoziladigan Telegram bot (username) */
   supportBot?: string;
+  /** Mehmon javoblari va tilaklari haqida Telegram xabarlari */
+  telegram?: { link: string; connected: boolean };
+  /** To'lovgacha cheklangan sinov havolasi */
+  trial?: TrialInfo;
   openCount: number;
   createdAt: string;
   updatedAt: string;
@@ -95,6 +113,18 @@ export interface Rsvp {
   name: string;
   attending: boolean;
   guests: number;
+  createdAt: string;
+}
+
+/** Mehmonga ismli havola: /<slug>?m=<code> */
+export interface GuestLink {
+  _id: string;
+  name: string;
+  code: string;
+  openCount: number;
+  firstOpenedAt?: string;
+  lastOpenedAt?: string;
+  rsvp?: { attending: boolean; guests: number; at: string };
   createdAt: string;
 }
 

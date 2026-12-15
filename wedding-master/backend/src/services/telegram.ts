@@ -72,6 +72,10 @@ export interface ApprovalInfo {
   template: string;
   ownerName: string;
   ownerEmail: string;
+  /** O'tkazilishi kerak bo'lgan summa (chekdagi bilan solishtirish uchun) */
+  amount: string;
+  /** Hamkor kodi qo'llangan bo'lsa: "FOTO1 (−5 000 so'm)" */
+  partner?: string;
 }
 
 export function approvalText(info: ApprovalInfo, withHeader = true): string {
@@ -83,6 +87,7 @@ export function approvalText(info: ApprovalInfo, withHeader = true): string {
     `🔗 ${escapeHtml(PUBLIC_URL ? `${PUBLIC_URL}/${info.slug}` : `/${info.slug}`)}`,
     `🎨 Shablon: ${escapeHtml(info.template)}`,
     `👤 ${escapeHtml(info.ownerName)} (${escapeHtml(info.ownerEmail)})`,
+    `💳 Summa: <b>${escapeHtml(info.amount)}</b>${info.partner ? ` · hamkor ${escapeHtml(info.partner)}` : ''}`,
   ].join('\n');
 }
 

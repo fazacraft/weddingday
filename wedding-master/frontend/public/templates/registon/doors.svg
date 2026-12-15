@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
+  <!-- Vaqtinchalik rasm: ikki tavaqali o'yma yog'och darvoza (x=540 bo'yicha simmetrik —
+       chap tavaqa rasmning chap yarmini, o'ng tavaqa o'ng yarmini ko'rsatadi) -->
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5e361d"/>
+      <stop offset="0.25" stop-color="#7b4826"/>
+      <stop offset="0.5" stop-color="#6a3d20"/>
+      <stop offset="0.75" stop-color="#7b4826"/>
+      <stop offset="1" stop-color="#5e361d"/>
+    </linearGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.16" numOctaves="3" seed="7"/>
+      <feColorMatrix values="0 0 0 0 0.2  0 0 0 0 0.1  0 0 0 0 0.04  0 0 0 0.38 0"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <pattern id="girih" width="132" height="132" patternUnits="userSpaceOnUse" x="24" y="0">
+      <g fill="none" stroke-linejoin="round">
+        <g stroke="#3e2210" stroke-width="7" transform="translate(2 3)">
+          <path d="M66 18 L80 52 L114 66 L80 80 L66 114 L52 80 L18 66 L52 52 Z"/>
+          <rect x="40" y="40" width="52" height="52" transform="rotate(45 66 66)"/>
+          <path d="M66 0 V18 M66 114 V132 M0 66 H18 M114 66 H132"/>
+        </g>
+        <g stroke="#a46a3b" stroke-width="5">
+          <path d="M66 18 L80 52 L114 66 L80 80 L66 114 L52 80 L18 66 L52 52 Z"/>
+          <rect x="40" y="40" width="52" height="52" transform="rotate(45 66 66)"/>
+          <path d="M66 0 V18 M66 114 V132 M0 66 H18 M114 66 H132"/>
+        </g>
+      </g>
+      <circle cx="66" cy="66" r="7" fill="#c39a52"/>
+    </pattern>
+    <symbol id="leaf" viewBox="0 0 540 1920">
+      <rect x="22" y="22" width="496" height="1876" rx="6" fill="none" stroke="#3b200f" stroke-width="16"/>
+      <rect x="34" y="34" width="472" height="1852" rx="4" fill="none" stroke="#9c6436" stroke-width="4"/>
+      <!-- Yuqori: o'tkir arkali panel -->
+      <path d="M80 600 V330 C80 200 230 132 270 112 C310 132 460 200 460 330 V600 Z" fill="#5a321a" stroke="#a46a3b" stroke-width="6"/>
+      <path d="M118 572 V346 C118 246 236 186 270 168 C304 186 422 246 422 346 V572 Z" fill="url(#girih)" opacity="0.9"/>
+      <!-- O'rta: girih panjarasi -->
+      <rect x="80" y="660" width="380" height="780" fill="#5a321a" stroke="#a46a3b" stroke-width="6"/>
+      <rect x="98" y="678" width="344" height="744" fill="url(#girih)"/>
+      <!-- Pastki panel va medalyon -->
+      <rect x="80" y="1500" width="380" height="340" fill="#5a321a" stroke="#a46a3b" stroke-width="6"/>
+      <circle cx="270" cy="1670" r="110" fill="none" stroke="#a46a3b" stroke-width="8"/>
+      <path d="M270 1585 L292 1648 L355 1670 L292 1692 L270 1755 L248 1692 L185 1670 L248 1648 Z" fill="#7a4626" stroke="#c39a52" stroke-width="5"/>
+      <!-- Mix qalpoqchalari -->
+      <g fill="#c39a52">
+        <circle cx="56" cy="120" r="9"/><circle cx="56" cy="520" r="9"/><circle cx="56" cy="920" r="9"/><circle cx="56" cy="1320" r="9"/><circle cx="56" cy="1720" r="9"/>
+      </g>
+    </symbol>
+  </defs>
+
+  <rect width="1080" height="1920" fill="url(#wood)"/>
+  <rect width="1080" height="1920" fill="#000" filter="url(#grain)"/>
+  <use href="#leaf" x="0" y="0" width="540" height="1920"/>
+  <use href="#leaf" x="0" y="0" width="540" height="1920" transform="matrix(-1 0 0 1 1080 0)"/>
+  <!-- O'rtadagi tutashuv -->
+  <rect x="534" y="0" width="12" height="1920" fill="#2c170a"/>
+  <!-- Halqa tutqichlar -->
+  <g fill="none" stroke="#c9a35a" stroke-width="9">
+    <circle cx="470" cy="1060" r="38"/>
+    <circle cx="610" cy="1060" r="38"/>
+  </g>
+  <g fill="#b88d47">
+    <circle cx="470" cy="1018" r="16"/>
+    <circle cx="610" cy="1018" r="16"/>
+  </g>
+</svg>

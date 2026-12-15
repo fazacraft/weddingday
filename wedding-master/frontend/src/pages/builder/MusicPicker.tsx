@@ -73,7 +73,7 @@ function usePlayer() {
 /** "Fon musiqasi": kutubxonadan eshitib ko'rib tanlash yoki o'z faylini yuklash. */
 export function MusicPicker({ data, update }: { data: InvitationData; update: (patch: Partial<InvitationData>) => void }) {
   const { current, progress, toggle } = usePlayer();
-  const { inputRef, busy, error, onFiles, pick } = useUpload(([url], [file]) =>
+  const { inputRef, busy, error, status, onFiles, pick } = useUpload(([url], [file]) =>
     update({ musicUrl: url, musicTitle: file ? titleFromFile(file.name) : "" })
   );
   const [shared, setShared] = useState<SharedTrack[]>([]);
@@ -202,6 +202,7 @@ export function MusicPicker({ data, update }: { data: InvitationData; update: (p
       <p className="mt-2 text-xs leading-relaxed text-ink/45">
         Yuklagan qo'shig'ingiz admin tasdiqlasa, shu ro'yxatga qo'shiladi va boshqalar ham tanlay oladi.
       </p>
+      {status && <p className="mt-2 text-xs text-ink/55">{status}</p>}
       {error && <p className="mt-2 text-xs text-rose">{error}</p>}
 
       <input ref={inputRef} type="file" hidden accept={AUDIO_ACCEPT} onChange={(e) => void onFiles(e)} />

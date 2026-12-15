@@ -18,6 +18,7 @@ import { adminLogin } from '../controllers/adminAuthController';
 import { adminCreateTrack, adminDeleteTrack, adminListMusic, adminTrimTrack, adminUpdateTrack } from '../controllers/musicController';
 import { setFeatured, setShowcaseHidden, setShowcasePhoto } from '../controllers/showcaseController';
 import { saveTemplateSettings } from '../controllers/templateSettingsController';
+import { addPayout, createPartner, listPartners, partnerInvitations, updatePartner } from '../controllers/partnerController';
 
 const router = Router();
 
@@ -47,5 +48,10 @@ router.patch('/music/:id', adminUpdateTrack);
 router.post('/music/:id/trim', adminTrimTrack);
 router.delete('/music/:id', adminDeleteTrack);
 router.put('/templates/:key', saveTemplateSettings);
+router.get('/partners', listPartners);
+router.post('/partners', createPartner);
+router.patch('/partners/:id', updatePartner);
+router.post('/partners/:id/payouts', addPayout);
+router.get('/partners/:id/invitations', partnerInvitations);
 
 export default router;

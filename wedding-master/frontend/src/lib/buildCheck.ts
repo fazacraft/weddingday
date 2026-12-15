@@ -4,7 +4,10 @@ import { withBase } from "./base";
 declare const __BUILD_ID__: string;
 
 const CHECK_EVERY_MS = 5 * 60_000;
-const PLATFORM_PATHS = ["/yaratish", "/kabinet", "/admin", "/namunalar", "/kirish", "/royxatdan-otish"];
+const PLATFORM_PATHS = [
+  "/yaratish", "/kabinet", "/admin", "/namunalar", "/kirish", "/royxatdan-otish",
+  "/matnlar", "/maqolalar", "/shartlar", "/maxfiylik", "/hamkorlik",
+];
 
 /** Platforma sahifasimi — mehmonning taklifnomasi emas (u bezovta qilinmaydi). */
 export function isPlatformPath(pathname: string): boolean {

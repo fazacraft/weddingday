@@ -10,5 +10,6 @@ export const TEMPLATE_NAMES: Record<TemplateKey, string> = {
   atirgul: 'Atirgul',
   kuz: 'Oltin kuz',
   osmon: 'Osmon',
+  registon: 'Registon',
   yasmin: 'Yasmin',
 };

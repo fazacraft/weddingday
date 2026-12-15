@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
 import { api, mediaUrl, PHOTO_WIDTHS } from "../lib/api";
-import { TEMPLATES, isTemplateKey } from "../templates/registry";
+import { TEMPLATES, TEMPLATE_LIST, isTemplateKey } from "../templates/registry";
 import { TemplateThumb } from "./TemplateThumb";
 
 /** Admin "namuna" qilib belgilagan, nashrdagi taklifnoma (GET /api/showcase). */
@@ -89,7 +89,17 @@ function shortDate(date: string): string {
   return date ? date.split("-").reverse().join(".") : "";
 }
 
-export function ShowcaseCard({ item }: { item: ShowcaseItem }) {
+export function ShowcaseCard({
+  item,
+  eager = false,
+  clone = false,
+}: {
+  item: ShowcaseItem;
+  /** Birinchi ekranda — rasm darhol yuklansin */
+  eager?: boolean;
+  /** Karuseldagi takror nusxa — klaviatura bilan o'tilmaydi */
+  clone?: boolean;
+}) {
   const template = isTemplateKey(item.template) ? TEMPLATES[item.template] : null;
   return (
     <Link
@@ -97,14 +107,15 @@ export function ShowcaseCard({ item }: { item: ShowcaseItem }) {
       to={`/${item.slug}?namuna=1`}
       target="_blank"
       rel="noopener"
-      className="group block overflow-hidden rounded-[1.75rem] border border-ink/10 bg-white transition-shadow hover:shadow-[0_24px_50px_-30px_rgba(31,26,23,0.5)]"
+      tabIndex={clone ? -1 : undefined}
+      className="group block overflow-hidden rounded-2xl border border-ink/10 bg-white transition-shadow hover:shadow-[0_24px_50px_-30px_rgba(31,26,23,0.5)]"
     >
       <div className="relative aspect-[3/4] overflow-hidden bg-sand">
         {item.photo ? (
           <img
             src={mediaUrl(item.photo, PHOTO_WIDTHS.thumb)}
             alt={`${item.groomName} va ${item.brideName}`}
-            loading="lazy"
+            loading={eager ? "eager" : "lazy"}
             decoding="async"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
@@ -144,6 +155,131 @@ export function ShowcaseGrid({ items }: { items: ShowcaseItem[] }) {
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
       {items.map((item) => (
         <ShowcaseCard key={item.slug} item={item} />
+      ))}
+    </div>
+  );
+}
+
+/** Kartochkalar sekundiga necha piksel suriladi */
+const CAROUSEL_SPEED = 36;
+/** Barmoq olingach, karusel qancha vaqtdan keyin yana yura boshlaydi */
+const TOUCH_RESUME_MS = 2500;
+/** Bir to'plamda kamida shuncha kartochka — juda keng ekranda ham oxiri ko'rinmasin */
+const MIN_CARDS_IN_SET = 12;
+
+const CAROUSEL_CARD = "w-[270px] shrink-0 sm:w-[300px] lg:w-[320px]";
+const CAROUSEL_ROW = "flex gap-4 px-4 pb-8 pt-2 sm:gap-5 sm:px-6";
+
+/**
+ * Sahifa ochilishi bilan ko'rinadigan, ekran kengligidagi namunalar karuseli:
+ * kartochkalar to'xtovsiz sekin suriladi va cheksiz aylanadi (bir xil to'plam ikki marta chiziladi,
+ * birinchisi tugaganda sezdirmay boshiga qaytadi). Sichqoncha ustida yoki barmoq
+ * tekkanda to'xtaydi, barmoq yoki trackpad bilan surish ham mumkin.
+ */
+export function ShowcaseMarquee({ items }: { items: ShowcaseItem[] }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const secondSetRef = useRef<HTMLDivElement>(null);
+  // Sichqoncha, barmoq va klaviatura fokusi bir-biridan mustaqil to'xtatadi
+  const holdsRef = useRef({ hover: false, touch: false, focus: false });
+  const resumeTimer = useRef<number>();
+  const count = items.length;
+  const moving = count > 1;
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || !moving) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let position = track.scrollLeft;
+    let last = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const first = track.firstElementChild as HTMLElement | null;
+      const setWidth = first && secondSetRef.current ? secondSetRef.current.offsetLeft - first.offsetLeft : 0;
+      // Uzilishdan keyin (boshqa tab) sakrab ketmasin
+      const elapsed = Math.min(now - last, 100);
+      last = now;
+      // To'xtaganda foydalanuvchi surgan joyni kuzatib boramiz
+      const { hover, touch, focus } = holdsRef.current;
+      if (hover || touch || focus || still) position = track.scrollLeft;
+      else position += (elapsed / 1000) * CAROUSEL_SPEED;
+      if (setWidth > 0 && position >= setWidth) position -= setWidth;
+      if (position !== track.scrollLeft) track.scrollLeft = position;
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [moving]);
+
+  useEffect(() => () => window.clearTimeout(resumeTimer.current), []);
+
+  const set = moving ? Array.from({ length: Math.ceil(MIN_CARDS_IN_SET / count) }).flatMap(() => items) : items;
+
+  return (
+    <div
+      ref={trackRef}
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") holdsRef.current.hover = true;
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse") holdsRef.current.hover = false;
+      }}
+      onTouchStart={() => {
+        window.clearTimeout(resumeTimer.current);
+        holdsRef.current.touch = true;
+      }}
+      onTouchEnd={() => {
+        // Barmoq olingach ham kartochka inersiya bilan biroz suriladi
+        resumeTimer.current = window.setTimeout(() => {
+          holdsRef.current.touch = false;
+        }, TOUCH_RESUME_MS);
+      }}
+      onFocusCapture={(e) => {
+        holdsRef.current.focus = e.target.matches(":focus-visible");
+      }}
+      onBlurCapture={() => {
+        holdsRef.current.focus = false;
+      }}
+      className={`${CAROUSEL_ROW} overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
+    >
+      {set.map((item, i) => (
+        <div key={`${item.slug}-${i}`} className={CAROUSEL_CARD} aria-hidden={i >= count || undefined}>
+          <ShowcaseCard item={item} eager clone={i >= count} />
+        </div>
+      ))}
+      {moving &&
+        set.map((item, i) => (
+          <div key={`${item.slug}-copy-${i}`} ref={i === 0 ? secondSetRef : undefined} className={CAROUSEL_CARD} aria-hidden="true">
+            <ShowcaseCard item={item} eager clone />
+          </div>
+        ))}
+    </div>
+  );
+}
+
+/**
+ * Karusel joyini band qilib turadi (matn sakramasin): namunalar kelguncha bo'sh
+ * kartochkalar, umuman yo'q bo'lsa — shablon namunalari.
+ */
+export function ShowcaseMarqueePlaceholder({ loading }: { loading: boolean }) {
+  return (
+    <div className={`${CAROUSEL_ROW} overflow-hidden lg:justify-center`}>
+      {TEMPLATE_LIST.map((tpl) => (
+        <div key={tpl.key} className={CAROUSEL_CARD}>
+          <div className="overflow-hidden rounded-2xl border border-ink/10 bg-white">
+            <div className={`relative aspect-[3/4] overflow-hidden bg-sand ${loading ? "animate-pulse" : ""}`}>
+              {!loading && (
+                <ScaledThumb>
+                  <TemplateThumb template={tpl.key} className="h-full w-full" />
+                </ScaledThumb>
+              )}
+            </div>
+            <div className="p-4 sm:p-5">
+              <p className="font-display text-lg font-semibold leading-tight text-ink sm:text-2xl">{loading ? "\u00a0" : tpl.name}</p>
+              <p className="mt-0.5 truncate text-xs text-ink/50">{loading ? "\u00a0" : tpl.tagline}</p>
+              <p className="mt-3 text-xs font-semibold text-rose">{"\u00a0"}</p>
+            </div>
+          </div>
+        </div>
       ))}
     </div>
   );
