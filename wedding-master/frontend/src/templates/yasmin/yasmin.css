@@ -1,0 +1,2519 @@
+/*
+ * "Yasmin" shabloni — 70-yillar Bayrut yozi: krem qog'oz, terrakota, xantal
+ * va dengiz rangi. Kirishda plastinka g'ilofdan chiqib patefonga tushadi,
+ * kamera yorliq markaziga sho'ng'iydi, deraza persiennalari ochiladi; keyin
+ * chipta va tablo, igna yuradigan dastur plastinkasi, kechki ayvon.
+ * Hamma qoidalar .tpl-yasmin ichida, keyframe nomlari yr- prefiksli.
+ */
+
+.tpl-yasmin {
+  --paper: #f6eddc;
+  --paper-deep: #efe0c4;
+  --paper-light: #fbf5ea;
+  --ink: #3a2418;
+  --ink-soft: #6b5040;
+  --terra: #c2562b;
+  --terra-deep: #a3431f;
+  --orange: #d9772f;
+  --mustard: #e0a43a;
+  --sun: #f2cf76;
+  --sea: #24646b;
+  --sea-deep: #1b4f55;
+  --cream-on-sea: #f6ead2;
+  --display: "Fraunces", "Playfair Display", Georgia, serif;
+  --script: "Yellowtail", "Dancing Script", cursive;
+  /* Qog'oz donadorligi (SVG shovqin) */
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.42  0 0 0 0 0.3  0 0 0 0 0.18  0 0 0 0.1 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+
+  position: relative;
+  min-height: 100vh;
+  overflow-x: clip;
+  background-color: var(--paper);
+  background-image: var(--grain);
+  color: var(--ink);
+  font-family: var(--display);
+  font-optical-sizing: auto;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.tpl-yasmin *,
+.tpl-yasmin *::before,
+.tpl-yasmin *::after {
+  box-sizing: border-box;
+}
+
+.tpl-yasmin img {
+  display: block;
+  max-width: 100%;
+}
+
+.tpl-yasmin button {
+  font: inherit;
+}
+
+/* ---------- Sahifalar ---------- */
+
+/* Har bo'lim alohida ekran: scroll sahifa boshiga yopishadi (usePages) */
+html.yr-snap {
+  scroll-snap-type: y mandatory;
+}
+
+/* Oxiridagi "Beluga'da yaratilgan" qismi ham ko'rinsin */
+.tpl-yasmin + aside {
+  scroll-snap-align: end;
+}
+
+.tpl-yasmin .yr-page {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  scroll-snap-align: start;
+}
+
+/* Sahifa ochilganda elementlar navbat bilan ko'tariladi (--rd — kechikish) */
+.tpl-yasmin .reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.7s ease var(--rd, 0.3s),
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--rd, 0.3s);
+}
+
+.tpl-yasmin .yr-title.reveal {
+  --rd: 0.1s;
+}
+
+.tpl-yasmin .is-on .reveal {
+  opacity: 1;
+  transform: none;
+}
+
+/* Pastki chapda sahifa hisoblagichi: 03 ——— 10 */
+.tpl-yasmin .yr-hud {
+  position: fixed;
+  left: 1rem;
+  bottom: calc(1.9rem + env(safe-area-inset-bottom, 0px));
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(246, 237, 220, 0.88);
+  box-shadow: 0 4px 12px -6px rgba(30, 15, 5, 0.4);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.tpl-yasmin .yr-hud.is-shown {
+  opacity: 1;
+}
+
+/* Ekranda bo'lmagan sahifalardagi doimiy animatsiyalar to'xtab turadi (SVG ichidagilari har kadrda qayta chiziladi) */
+.tpl-yasmin .yr-page:not(.is-on) .yr-fall,
+.tpl-yasmin .yr-page:not(.is-on) .yr-fall svg,
+.tpl-yasmin .yr-page:not(.is-on) .yr-sun,
+.tpl-yasmin .yr-page:not(.is-on) .yr-glint,
+.tpl-yasmin .yr-page:not(.is-on) .yr-boat,
+.tpl-yasmin .yr-page:not(.is-on) .yr-birds,
+.tpl-yasmin .yr-page:not(.is-on) .yr-player-label,
+.tpl-yasmin .yr-page:not(.is-on) .yr-eq i,
+.tpl-yasmin .yr-page:not(.is-on) .wish-slide {
+  animation-play-state: paused;
+}
+
+.tpl-yasmin .yr-hud-track {
+  width: 44px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(58, 36, 24, 0.18);
+}
+
+.tpl-yasmin .yr-hud-track > span {
+  display: block;
+  height: 100%;
+  background: var(--terra);
+  transform-origin: 0 50%;
+  transition: transform 0.5s ease;
+}
+
+/* ---------- Musiqa tugmasi: kichik aylanuvchi plastinka ---------- */
+
+.tpl-yasmin .yr-music {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(1.3rem + env(safe-area-inset-bottom, 0px));
+  z-index: 70;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tpl-yasmin .yr-music::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 35deg, rgba(255, 255, 255, 0) 0deg, rgba(255, 255, 255, 0.16) 24deg, rgba(255, 255, 255, 0) 50deg, rgba(255, 255, 255, 0) 180deg, rgba(255, 255, 255, 0.1) 206deg, rgba(255, 255, 255, 0) 232deg);
+  box-shadow: 0 10px 16px rgba(30, 15, 5, 0.32);
+  pointer-events: none;
+}
+
+/* Musiqa ritmida tugma atrofida halqa kengayadi (--beat, beat.ts); faqat transform — qayta chizilmaydi */
+.tpl-yasmin .yr-music::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  /* border-radius emas: bir rangli qatlamda Chrome ba'zan burchakni kesmaydi va kvadrat ko'rinadi */
+  background: radial-gradient(closest-side, rgba(242, 207, 118, 0.42) 98%, rgba(242, 207, 118, 0));
+  transform: scale(calc(1 + var(--beat, 0) * 0.26));
+  pointer-events: none;
+}
+
+.tpl-yasmin .yr-music-disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle closest-side, #1d1815 0 1px, #120f0d 1px 2.2px);
+  box-shadow: inset 0 0 0 2px #0b0908;
+  animation: yr-spin 1.8s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+.tpl-yasmin .yr-music.is-playing .yr-music-disc {
+  animation-play-state: running;
+}
+
+.tpl-yasmin .yr-music-label {
+  position: absolute;
+  inset: 31%;
+  border-radius: 50%;
+  background: var(--terra);
+}
+
+.tpl-yasmin .yr-music-label::before {
+  content: "";
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  width: 3px;
+  height: 5px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--sun);
+}
+
+.tpl-yasmin .yr-music-label::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.tpl-yasmin .yr-music-play {
+  position: relative;
+  z-index: 1;
+  width: 20px;
+  height: 20px;
+  margin-left: 2px;
+  fill: #fff6e6;
+}
+
+.tpl-yasmin .yr-music:focus-visible {
+  outline: 2px solid var(--terra);
+  outline-offset: 3px;
+}
+
+/* ---------- Kirish: g'ilof → patefon ---------- */
+
+.tpl-yasmin .yr-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  padding: 1.5rem 1rem;
+  overflow: hidden;
+  background-color: var(--paper);
+  background-image: var(--grain);
+}
+
+/*
+ * Plastinka markaziga sho'ng'ish: patefon igna turgan yorliq markazi atrofida
+ * kattalashadi, yorliq ekranni to'ldiradi va uning ortidan deraza ochiladi.
+ * Faqat transform va opacity — telefonda ham GPU'da silliq yuradi.
+ * --ox/--oy (yorliq markazi, sahnaga nisbatan) JS'da yoziladi.
+ */
+.tpl-yasmin .yr-intro.is-fading {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.75s ease 0.6s;
+}
+
+/* Qatlam oldindan tayyor tursin — o'tish boshida qotib qolmasin */
+.tpl-yasmin .yr-intro.is-opening .yr-stage {
+  will-change: transform;
+}
+
+.tpl-yasmin .yr-intro.is-fading .yr-stage {
+  transform: scale(16);
+  transform-origin: var(--ox, 50%) var(--oy, 50%);
+  transition: transform 1.4s cubic-bezier(0.6, 0, 0.85, 0.3);
+}
+
+.tpl-yasmin .yr-intro.is-fading .yr-intro-sprig--top {
+  transform: translate(-40%, -60%) rotate(14deg) scale(1.3);
+}
+
+.tpl-yasmin .yr-intro.is-fading .yr-intro-sprig--bottom {
+  transform: translate(40%, 60%) rotate(-168deg) scale(1.3);
+}
+
+.tpl-yasmin .yr-intro-sprig--top,
+.tpl-yasmin .yr-intro-sprig--bottom {
+  transition: transform 1.3s cubic-bezier(0.5, 0, 0.8, 0.4);
+}
+
+.tpl-yasmin .yr-intro-sprig {
+  position: absolute;
+  width: min(52vw, 260px);
+  pointer-events: none;
+}
+
+.tpl-yasmin .yr-intro-sprig--top {
+  top: -2%;
+  left: -8%;
+  transform: rotate(14deg);
+}
+
+.tpl-yasmin .yr-intro-sprig--bottom {
+  right: -8%;
+  bottom: -1%;
+  transform: rotate(-168deg);
+}
+
+.tpl-yasmin .yr-stage {
+  --s: min(84vw, 380px, 58vh);
+  position: relative;
+  z-index: 1;
+  width: var(--s);
+  height: var(--s);
+}
+
+/* Patefon: tik yog'och quti, disk, tezlik belgisi */
+.tpl-yasmin .yr-deck {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--s) * 0.045);
+  background-color: #7a4a2a;
+  background-image:
+    repeating-linear-gradient(97deg, rgba(255, 220, 180, 0.07) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(93deg, rgba(40, 18, 6, 0.12) 0 1px, transparent 1px 17px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 220, 180, 0.25),
+    inset 0 -4px 0 rgba(40, 18, 6, 0.35),
+    0 26px 44px -24px rgba(50, 25, 8, 0.75);
+  opacity: 0;
+  transform: scale(0.94);
+  transition:
+    opacity 0.55s ease 0.05s,
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s;
+}
+
+.tpl-yasmin .yr-platter {
+  position: absolute;
+  left: 2%;
+  top: 6%;
+  width: 88%;
+  height: 88%;
+  border-radius: 50%;
+  background: #2a2421;
+  box-shadow:
+    inset 0 0 0 3px #3b332e,
+    0 6px 14px -6px rgba(0, 0, 0, 0.6);
+}
+
+.tpl-yasmin .yr-speed {
+  position: absolute;
+  right: 15%;
+  bottom: 4%;
+  font-size: calc(var(--s) * 0.034);
+  letter-spacing: 0.08em;
+  color: #f1dfc0;
+  opacity: 0.8;
+}
+
+.tpl-yasmin .yr-knob {
+  position: absolute;
+  right: 4.5%;
+  bottom: 3.5%;
+  width: 7%;
+  height: 7%;
+  border-radius: 50%;
+  background: #c9b79a;
+  box-shadow:
+    inset 0 -2px 0 rgba(0, 0, 0, 0.25),
+    0 2px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* Plastinka: yopiq holatda g'ilofdan bir oz chiqib turadi */
+.tpl-yasmin .yr-record {
+  position: absolute;
+  z-index: 2;
+  left: 18%;
+  top: 9%;
+  width: 82%;
+  height: 82%;
+  transition: transform 0.75s cubic-bezier(0.3, 0.7, 0.2, 1) 0.12s;
+}
+
+.tpl-yasmin .yr-intro.is-closed .yr-record {
+  animation: yr-peek 2.6s ease-in-out infinite alternate;
+}
+
+.tpl-yasmin .yr-record-disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle closest-side, #1d1815 0 1.2px, #120f0d 1.2px 2.6px);
+  box-shadow:
+    inset 0 0 0 2px #0b0908,
+    inset 0 0 0 calc(var(--s) * 0.05) rgba(0, 0, 0, 0.18),
+    0 12px 26px -12px rgba(30, 15, 5, 0.75);
+}
+
+.tpl-yasmin .yr-record-label {
+  position: absolute;
+  inset: 31%;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 13%;
+  background: var(--terra);
+  color: #fff3df;
+  text-align: center;
+  box-shadow: inset 0 0 0 calc(var(--s) * 0.007) rgba(255, 240, 220, 0.35);
+}
+
+/* Markaziy teshik */
+.tpl-yasmin .yr-record-label::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7%;
+  height: 7%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #d9ccb4;
+}
+
+.tpl-yasmin .yr-record-mono {
+  font-family: var(--script);
+  font-size: calc(var(--s) * 0.082);
+  line-height: 1;
+}
+
+.tpl-yasmin .yr-mono-amp {
+  margin: 0 0.06em;
+  font-size: 0.62em;
+  color: var(--sun);
+}
+
+.tpl-yasmin .yr-record-side {
+  margin-top: 21%;
+  font-size: calc(var(--s) * 0.023);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.tpl-yasmin .yr-record-date {
+  margin-top: 2%;
+  font-size: calc(var(--s) * 0.023);
+  letter-spacing: 0.12em;
+  opacity: 0.85;
+}
+
+/* Aylanmaydigan yaltiroq: plastinka aylanganda nur joyida qoladi */
+.tpl-yasmin .yr-record-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 35deg, rgba(255, 255, 255, 0) 0deg, rgba(255, 255, 255, 0.13) 22deg, rgba(255, 255, 255, 0) 48deg, rgba(255, 255, 255, 0) 180deg, rgba(255, 255, 255, 0.09) 205deg, rgba(255, 255, 255, 0) 230deg);
+  -webkit-mask: radial-gradient(circle closest-side, transparent 0 38%, #000 38.6%);
+  mask: radial-gradient(circle closest-side, transparent 0 38%, #000 38.6%);
+  pointer-events: none;
+}
+
+/* Patefon qo'li: o'qi derazaning yuqori o'ng burchagida */
+.tpl-yasmin .yr-arm {
+  position: absolute;
+  z-index: 3;
+  left: 68.3%;
+  top: 3.6%;
+  width: calc(var(--s) * 0.26);
+  height: calc(var(--s) * 0.7511);
+  overflow: visible;
+  transform-origin: 75.6% 8.5%;
+  transform: rotate(-26deg);
+  opacity: 0;
+  filter: drop-shadow(3px 7px 4px rgba(20, 10, 0, 0.35));
+  transition:
+    opacity 0.35s ease 0.2s,
+    transform 0.65s cubic-bezier(0.45, 0.05, 0.3, 1) 0.4s;
+}
+
+/* G'ilof — 70-yillar plastinka muqovasi */
+.tpl-yasmin .yr-sleeve {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  top: 7%;
+  width: 86%;
+  height: 86%;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: #fff4dc;
+  background: var(--sea);
+  cursor: pointer;
+  box-shadow:
+    0 24px 40px -22px rgba(40, 20, 5, 0.75),
+    inset 0 0 0 1px rgba(255, 244, 220, 0.12);
+  transition:
+    transform 0.75s cubic-bezier(0.5, 0, 0.3, 1),
+    opacity 0.55s ease 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tpl-yasmin .yr-intro.is-closed .yr-sleeve:hover {
+  transform: rotate(-1.2deg) translateY(-2px);
+}
+
+.tpl-yasmin .yr-sleeve:focus-visible {
+  outline: 3px solid var(--terra);
+  outline-offset: 4px;
+}
+
+.tpl-yasmin .yr-sleeve-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tpl-yasmin .yr-sleeve-event {
+  position: relative;
+  margin-top: 8%;
+  padding: 0 8%;
+  font-size: calc(var(--s) * 0.032);
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.tpl-yasmin .yr-sleeve-names {
+  position: relative;
+  margin-top: auto;
+  padding: 0 6%;
+  font-family: var(--script);
+  font-size: calc(var(--s) * 0.105);
+  line-height: 1.05;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+  overflow-wrap: anywhere;
+}
+
+.tpl-yasmin .yr-sleeve-amp {
+  font-size: 0.7em;
+  color: var(--sun);
+}
+
+.tpl-yasmin .yr-sleeve-date {
+  position: relative;
+  margin: 3% 0 7%;
+  font-size: calc(var(--s) * 0.032);
+  letter-spacing: 0.3em;
+  opacity: 0.9;
+}
+
+/* Shaxsiy havolada g'ilofga mehmon ismi yozilgan yorliq yopishtiriladi */
+.tpl-yasmin .yr-sleeve-sticker {
+  position: absolute;
+  z-index: 1;
+  top: 21%;
+  right: 5%;
+  max-width: 46%;
+  padding: 0.3em 0.65em 0.35em;
+  border-radius: 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--sun);
+  color: var(--ink);
+  font-family: var(--script);
+  font-size: calc(var(--s) * 0.056);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  transform: rotate(9deg);
+  box-shadow: 0 3px 7px rgba(0, 0, 0, 0.28);
+}
+
+.tpl-yasmin .yr-sleeve-sticker small {
+  margin-top: 0.15em;
+  font-family: var(--display);
+  font-size: 0.5em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.tpl-yasmin .yr-intro-hint {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  transition: opacity 0.35s ease;
+}
+
+.tpl-yasmin .yr-intro-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--terra);
+  animation: yr-dot 1.6s ease-in-out infinite;
+}
+
+/* Bosilgandan keyin: g'ilof ketadi, patefon chiqadi, igna tushadi, plastinka aylanadi */
+.tpl-yasmin .yr-intro:not(.is-closed) .yr-sleeve {
+  transform: translateX(calc(var(--s) * -1.2)) rotate(-12deg);
+  opacity: 0;
+}
+
+.tpl-yasmin .yr-intro:not(.is-closed) .yr-deck {
+  opacity: 1;
+  transform: none;
+}
+
+.tpl-yasmin .yr-intro:not(.is-closed) .yr-record {
+  transform: translateX(calc(var(--s) * -0.13));
+}
+
+.tpl-yasmin .yr-intro:not(.is-closed) .yr-arm {
+  opacity: 1;
+  transform: rotate(0deg);
+}
+
+.tpl-yasmin .yr-intro:not(.is-closed) .yr-record-disc {
+  animation:
+    yr-spinup 1.1s cubic-bezier(0.55, 0, 1, 1) 1s both,
+    yr-spin 1.8s linear 2.1s infinite;
+}
+
+.tpl-yasmin .yr-intro:not(.is-closed) .yr-intro-hint {
+  opacity: 0;
+}
+
+/* ---------- Tushayotgan yasmin gullari ---------- */
+
+.tpl-yasmin .yr-falling {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tpl-yasmin .yr-fall {
+  position: absolute;
+  top: -40px;
+  opacity: 0;
+  animation-name: yr-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.tpl-yasmin .yr-fall svg {
+  display: block;
+  animation: yr-sway 3.4s ease-in-out infinite alternate;
+}
+
+/* ---------- Hero ---------- */
+
+.tpl-yasmin .yr-main {
+  position: relative;
+}
+
+.tpl-yasmin .yr-hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3.2rem 1rem 2.4rem;
+  text-align: center;
+}
+
+.tpl-yasmin .yr-hero > :not(.yr-falling) {
+  position: relative;
+  z-index: 1;
+}
+
+.tpl-yasmin .yr-guest {
+  margin: 0 0 1.1rem;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+
+.tpl-yasmin .yr-guest strong {
+  display: block;
+  font-family: var(--script);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--terra);
+}
+
+.tpl-yasmin .yr-hero-event {
+  margin: 0;
+  font-size: 1.1rem;
+  font-style: italic;
+  color: var(--sea);
+}
+
+.tpl-yasmin .yr-names {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0.4rem 0 0.2rem;
+  font-family: var(--script);
+  font-weight: 400;
+  /* --len: uzunroq ismning harflari soni — 12 harfdan uzun ism bir qatorga sig'ishi uchun kichrayadi */
+  font-size: min(clamp(3.2rem, 15vw, 4.8rem), 175vw / var(--len, 1));
+  line-height: 1;
+  color: var(--terra);
+  overflow-wrap: anywhere;
+}
+
+/* Ismlar deraza ochilgach qo'lda yozilgandek chapdan o'ngga chiqadi */
+.tpl-yasmin .yr-names > span {
+  clip-path: inset(-25% 110% -25% -10%);
+  transition: clip-path 1.1s cubic-bezier(0.6, 0, 0.3, 1) 1.5s;
+}
+
+.tpl-yasmin .yr-names > span:nth-child(2) {
+  transition-delay: 2.15s;
+  transition-duration: 0.5s;
+}
+
+.tpl-yasmin .yr-names > span:nth-child(3) {
+  transition-delay: 2.35s;
+}
+
+.tpl-yasmin .yr-main.is-live .yr-names > span {
+  clip-path: inset(-25% -10% -25% -10%);
+}
+
+.tpl-yasmin .yr-names-amp {
+  margin: 0.08em 0;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 0.42em;
+  color: var(--mustard);
+}
+
+.tpl-yasmin .yr-hero-invite {
+  max-width: 21rem;
+  margin: 0.7rem auto 1.8rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.tpl-yasmin .yr-window {
+  position: relative;
+  width: min(86vw, 430px);
+  margin: 0 auto;
+}
+
+.tpl-yasmin .yr-window-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 20px 26px rgba(70, 40, 15, 0.22));
+}
+
+/* Derazaning ikki yuqori burchagidagi novdalar — arkalar ichini to'smaydi */
+.tpl-yasmin .yr-window-sprig {
+  position: absolute;
+  top: -6%;
+  width: 40%;
+  pointer-events: none;
+}
+
+.tpl-yasmin .yr-window-sprig--left {
+  left: -12%;
+  transform: rotate(-8deg);
+}
+
+.tpl-yasmin .yr-window-sprig--right {
+  right: -12%;
+  transform: rotate(8deg);
+}
+
+.tpl-yasmin .yr-sun {
+  animation: yr-sun 10s ease-in-out infinite alternate;
+}
+
+/* Persiennalar: har arkaning ikki tavaqasi birin-ketin chetga yig'iladi */
+.tpl-yasmin .yr-shutter {
+  transform-box: fill-box;
+  transition:
+    transform 1.15s cubic-bezier(0.55, 0, 0.25, 1) calc(0.75s + var(--i) * 0.16s),
+    opacity 0.3s linear calc(1.65s + var(--i) * 0.16s);
+}
+
+.tpl-yasmin .yr-shutter--l {
+  transform-origin: 0% 50%;
+}
+
+.tpl-yasmin .yr-shutter--r {
+  transform-origin: 100% 50%;
+}
+
+.tpl-yasmin .yr-main.is-live .yr-shutter {
+  transform: scaleX(0.05);
+  opacity: 0;
+}
+
+/* Rasm yo'q bo'lsa: deraza ochilgach quyosh dengizdan ko'tariladi */
+.tpl-yasmin .yr-sunrise {
+  transform: translateY(64px);
+  transition: transform 2.8s cubic-bezier(0.2, 0.7, 0.2, 1) 1.3s;
+}
+
+.tpl-yasmin .yr-main.is-live .yr-sunrise {
+  transform: none;
+}
+
+.tpl-yasmin .yr-glint {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: yr-glint 3.2s ease-in-out infinite alternate;
+}
+
+.tpl-yasmin .yr-boat {
+  animation: yr-boat 22s ease-in-out infinite alternate;
+}
+
+.tpl-yasmin .yr-birds {
+  animation: yr-birds 16s ease-in-out infinite alternate;
+}
+
+.tpl-yasmin .yr-hero-date {
+  margin: 1.7rem 0 0;
+  font-size: 1.08rem;
+  letter-spacing: 0.03em;
+}
+
+.tpl-yasmin .yr-scroll {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 1.8rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ink-soft);
+}
+
+.tpl-yasmin .yr-scroll-line {
+  position: relative;
+  width: 1px;
+  height: 38px;
+  overflow: hidden;
+  background: rgba(58, 36, 24, 0.25);
+}
+
+.tpl-yasmin .yr-scroll-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -40%;
+  width: 100%;
+  height: 40%;
+  background: var(--terra);
+  animation: yr-scroll 2s ease-in-out infinite;
+}
+
+/* ---------- Umumiy bo'limlar ---------- */
+
+.tpl-yasmin .yr-title {
+  margin: 0 auto 1.3rem;
+  max-width: 26rem;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.9rem, 7.6vw, 2.5rem);
+  line-height: 1.15;
+  color: var(--terra);
+}
+
+.tpl-yasmin .yr-muted {
+  margin: 0 auto;
+  max-width: 26rem;
+  color: var(--ink-soft);
+}
+
+.tpl-yasmin .yr-greeting {
+  padding: 3.6rem 1.5rem 4rem;
+  text-align: center;
+}
+
+/* 2-sahifa: gul ochiladi, buklangan xat yuqoridan pastga yoyiladi */
+.tpl-yasmin .yr-flower-mark {
+  display: block;
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 1rem;
+  transform: scale(0) rotate(-150deg);
+  transition: transform 1s cubic-bezier(0.3, 1.5, 0.5, 1) 0.1s;
+}
+
+.tpl-yasmin .is-on .yr-flower-mark {
+  transform: none;
+}
+
+.tpl-yasmin .yr-letter {
+  max-width: 30rem;
+  margin: 0 auto;
+  perspective: 1100px;
+}
+
+.tpl-yasmin .yr-lead {
+  position: relative;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 1.6rem 1.3rem 1.5rem;
+  border: 1px solid rgba(58, 36, 24, 0.1);
+  border-radius: 3px;
+  background: var(--paper-light);
+  box-shadow: 0 22px 34px -26px rgba(58, 36, 24, 0.6);
+  transform-origin: 50% 0;
+  transform: rotateX(-92deg);
+  opacity: 0;
+  transition:
+    transform 1.2s cubic-bezier(0.2, 0.9, 0.25, 1.08) 0.45s,
+    opacity 0.25s ease 0.45s;
+}
+
+/* Xatning buklanish izlari */
+.tpl-yasmin .yr-lead::before,
+.tpl-yasmin .yr-lead::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(58, 36, 24, 0.07);
+}
+
+.tpl-yasmin .yr-lead::before {
+  top: 33.3%;
+}
+
+.tpl-yasmin .yr-lead::after {
+  top: 66.6%;
+}
+
+.tpl-yasmin .is-on .yr-lead {
+  transform: none;
+  opacity: 1;
+}
+
+.tpl-yasmin .yr-lead p {
+  margin: 0 0 1rem;
+  opacity: 0;
+  transition: opacity 0.7s ease 1.2s;
+}
+
+.tpl-yasmin .yr-lead p:nth-child(2) {
+  transition-delay: 1.45s;
+}
+
+.tpl-yasmin .yr-lead p:nth-child(n + 3) {
+  transition-delay: 1.7s;
+}
+
+.tpl-yasmin .is-on .yr-lead p {
+  opacity: 1;
+}
+
+.tpl-yasmin .yr-lead p:last-child {
+  margin-bottom: 0;
+}
+
+/* Dengiz rangidagi bo'lim — tepasida 70-yillarning uch rangli chizig'i */
+.tpl-yasmin .yr-band {
+  position: relative;
+  padding: 4.6rem 1.2rem 4.6rem;
+  text-align: center;
+  color: var(--cream-on-sea);
+  background: var(--sea);
+}
+
+.tpl-yasmin .yr-band::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 15px;
+  background: linear-gradient(var(--mustard) 0 5px, var(--orange) 5px 10px, var(--terra) 10px 15px);
+}
+
+.tpl-yasmin .yr-band .yr-title {
+  color: var(--sun);
+}
+
+.tpl-yasmin .yr-band .yr-muted {
+  color: rgba(246, 234, 210, 0.85);
+}
+
+/* ---------- Chipta ---------- */
+
+.tpl-yasmin .yr-ticket {
+  display: flex;
+  width: min(100%, 420px);
+  margin: 0 auto;
+  color: var(--ink);
+  text-align: left;
+  filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.3));
+}
+
+/* 3-sahifa: chipta yuqoridan tashlanib, sakrab joyiga tushadi; muhr uriladi */
+.tpl-yasmin .yr-when .yr-ticket.reveal {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.tpl-yasmin .yr-when.is-on .yr-ticket {
+  animation: yr-drop 1s cubic-bezier(0.3, 0, 0.5, 1) 0.25s both;
+}
+
+.tpl-yasmin .yr-when.is-on .yr-ticket-stamp {
+  animation: yr-slam 0.5s cubic-bezier(0.3, 0, 0.4, 1) 1.15s both;
+}
+
+.tpl-yasmin .yr-when .yr-countdown.reveal {
+  --rd: 1.2s;
+}
+
+.tpl-yasmin .yr-ticket-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 1.2rem 1rem 1.15rem 1.3rem;
+  border-right: 2px dashed rgba(58, 36, 24, 0.35);
+  border-radius: 10px 0 0 10px;
+  background: #f7e7bf;
+  -webkit-mask:
+    radial-gradient(circle 11px at 100% 0, transparent 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 11px at 100% 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle 11px at 100% 0, transparent 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 11px at 100% 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+}
+
+.tpl-yasmin .yr-ticket-event {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--terra);
+}
+
+.tpl-yasmin .yr-ticket-day {
+  margin: 0.15rem 0 0;
+  font-size: 4.4rem;
+  font-weight: 600;
+  line-height: 0.95;
+  color: var(--sea);
+}
+
+.tpl-yasmin .yr-ticket-month {
+  margin: 0.1rem 0 0;
+  font-size: 1.25rem;
+  font-style: italic;
+  line-height: 1.3;
+}
+
+.tpl-yasmin .yr-ticket-weekday {
+  margin: 0 0 0.8rem;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+
+.tpl-yasmin .yr-ticket-info {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(58, 36, 24, 0.18);
+}
+
+.tpl-yasmin .yr-ticket-info dt {
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.tpl-yasmin .yr-ticket-info dd {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.tpl-yasmin .yr-ticket-stub {
+  flex: 0 0 33%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 1.2rem 0.6rem 1rem;
+  border-radius: 0 10px 10px 0;
+  background: var(--mustard);
+  text-align: center;
+  -webkit-mask:
+    radial-gradient(circle 11px at 0 0, transparent 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 11px at 0 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle 11px at 0 0, transparent 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 11px at 0 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+}
+
+.tpl-yasmin .yr-ticket-stub-label {
+  margin: 0;
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.tpl-yasmin .yr-ticket-guest {
+  margin: -0.3rem 0 0;
+  font-family: var(--script);
+  font-size: 1.45rem;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.tpl-yasmin .yr-ticket-stamp {
+  display: grid;
+  place-items: center;
+  width: 4.4rem;
+  height: 4.4rem;
+  border: 2px solid var(--terra-deep);
+  border-radius: 50%;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--terra-deep);
+  box-shadow:
+    inset 0 0 0 4px var(--mustard),
+    inset 0 0 0 5.5px var(--terra-deep);
+  transform: rotate(-14deg);
+  opacity: 0.85;
+}
+
+.tpl-yasmin .yr-ticket-no {
+  margin: 0;
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+}
+
+/* ---------- Sanoq ---------- */
+
+.tpl-yasmin .yr-countdown {
+  max-width: 420px;
+  margin: 2.6rem auto 0;
+}
+
+.tpl-yasmin .yr-countdown-caption {
+  margin: 0 0 0.8rem;
+  font-style: italic;
+  opacity: 0.9;
+}
+
+/* Aeroport tablosi: har soniyada katakning yuqori yarmi pastga qulaydi */
+.tpl-yasmin .yr-board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.55rem;
+}
+
+.tpl-yasmin .yr-board-unit small {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.tpl-yasmin .yr-flap {
+  --h: 3.3rem;
+  position: relative;
+  display: block;
+  height: var(--h);
+  font-size: 2.05rem;
+  font-weight: 600;
+  line-height: var(--h);
+  color: var(--sun);
+  font-variant-numeric: tabular-nums;
+  perspective: 260px;
+}
+
+.tpl-yasmin .yr-flap-half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  background: #173f44;
+  backface-visibility: hidden;
+}
+
+.tpl-yasmin .yr-flap-half > span {
+  display: block;
+  height: var(--h);
+}
+
+.tpl-yasmin .yr-flap-top {
+  top: 0;
+  border-radius: 8px 8px 0 0;
+  background: #1b484e;
+  transform-origin: 50% 100%;
+}
+
+.tpl-yasmin .yr-flap-bottom {
+  bottom: 0;
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 7px 8px -5px rgba(0, 0, 0, 0.35);
+  transform-origin: 50% 0;
+}
+
+.tpl-yasmin .yr-flap-bottom > span {
+  transform: translateY(-50%);
+}
+
+/* O'rtadagi ilmoq chizig'i */
+.tpl-yasmin .yr-flap::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1.5px;
+  margin-top: -0.75px;
+  background: rgba(8, 26, 29, 0.7);
+}
+
+.tpl-yasmin .yr-flap-fall {
+  z-index: 2;
+  animation: yr-flap-fall 0.24s cubic-bezier(0.55, 0, 1, 0.45) both;
+}
+
+.tpl-yasmin .yr-flap-rise {
+  z-index: 2;
+  animation: yr-flap-rise 0.24s cubic-bezier(0, 0.55, 0.45, 1) 0.24s both;
+}
+
+/* ---------- Dastur: plastinka orqasidagi treklar ro'yxati ---------- */
+
+.tpl-yasmin .yr-program {
+  padding: 4.6rem 1.2rem;
+  text-align: center;
+}
+
+/* G'ilofdan yarmi chiqib turgan plastinka, igna joriy trekda */
+.tpl-yasmin .yr-player {
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+/* 4-sahifa: plastinka g'ilofdan ko'tariladi, treklar birin-ketin chiqadi */
+.tpl-yasmin .yr-player-art {
+  position: relative;
+  display: block;
+  width: 86%;
+  margin: 0 auto;
+  transform: translateY(64%);
+  transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s;
+}
+
+.tpl-yasmin .is-on .yr-player-art {
+  transform: none;
+}
+
+.tpl-yasmin .yr-player .yr-tracklist {
+  z-index: 1;
+}
+
+.tpl-yasmin .yr-player .yr-tracklist li {
+  opacity: 0;
+  transform: translateX(-24px);
+  transition:
+    opacity 0.5s ease calc(0.9s + var(--i, 0) * 0.12s),
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.9s + var(--i, 0) * 0.12s);
+}
+
+.tpl-yasmin .is-on .yr-player .yr-tracklist li {
+  opacity: 1;
+  transform: none;
+}
+
+.tpl-yasmin .yr-player-label {
+  transform-box: view-box;
+  transform-origin: 120px 150px;
+  animation: yr-rot 1.8s linear infinite;
+  animation-play-state: paused;
+}
+
+.tpl-yasmin .yr-player.is-playing .yr-player-label {
+  animation-play-state: running;
+}
+
+.tpl-yasmin .yr-player-arm {
+  transition: transform 0.9s cubic-bezier(0.45, 0.05, 0.3, 1);
+}
+
+.tpl-yasmin .yr-player-band {
+  opacity: calc(0.14 + var(--beat, 0) * 0.32);
+}
+
+.tpl-yasmin .yr-tracklist {
+  position: relative;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 1.1rem 1.2rem 1.2rem;
+  border: 1px solid rgba(58, 36, 24, 0.14);
+  border-radius: 6px;
+  background: var(--paper-light);
+  box-shadow: 0 16px 30px -24px rgba(58, 36, 24, 0.55);
+  text-align: left;
+}
+
+.tpl-yasmin .yr-tracklist-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.3rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 3px double rgba(58, 36, 24, 0.25);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--terra);
+}
+
+.tpl-yasmin .yr-tracklist ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl-yasmin .yr-tracklist li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid rgba(58, 36, 24, 0.08);
+}
+
+.tpl-yasmin .yr-tracklist li:last-child {
+  border-bottom: 0;
+}
+
+.tpl-yasmin .yr-track-no {
+  flex: none;
+  min-width: 1.25rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--mustard);
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-yasmin .yr-track-title {
+  flex: 0 1 auto;
+  font-size: 1.02rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.tpl-yasmin .yr-track-dots {
+  flex: 1 1 1rem;
+  min-width: 1rem;
+  border-bottom: 2px dotted rgba(58, 36, 24, 0.28);
+  transform: translateY(-0.3em);
+}
+
+.tpl-yasmin .yr-tracklist li.is-current .yr-track-title {
+  color: var(--terra);
+}
+
+.tpl-yasmin .yr-tracklist li .yr-track-title {
+  transition: color 0.3s ease;
+}
+
+/* Joriy trek raqami o'rnida tebranuvchi ustunchalar */
+.tpl-yasmin .yr-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 0.8rem;
+}
+
+.tpl-yasmin .yr-eq i {
+  width: 3px;
+  height: 100%;
+  background: var(--terra);
+  transform-origin: 50% 100%;
+  transform: scaleY(0.35);
+}
+
+.tpl-yasmin .yr-player.is-playing .yr-eq i {
+  animation: yr-eq 0.8s ease-in-out infinite alternate;
+}
+
+.tpl-yasmin .yr-player.is-playing .yr-eq i:nth-child(2) {
+  animation-delay: -0.35s;
+}
+
+.tpl-yasmin .yr-player.is-playing .yr-eq i:nth-child(3) {
+  animation-delay: -0.6s;
+}
+
+.tpl-yasmin .yr-track-time {
+  flex: none;
+  font-weight: 600;
+  color: var(--sea);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Manzil ---------- */
+
+/* 5-sahifa: tong otadi — fon qorong'idan yorishadi, rasm pastdan quyoshdek ochiladi */
+.tpl-yasmin .yr-venue {
+  padding: 4.4rem 1.3rem 4.6rem;
+  position: relative;
+  text-align: center;
+  background-color: var(--paper-deep);
+}
+
+/* Qorong'i dengiz rangi tong otgandek eriydi (opacity, qayta chizilmaydi) */
+.tpl-yasmin .yr-venue::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #2c3d44;
+  pointer-events: none;
+  transition: opacity 1.5s ease 0.1s;
+}
+
+.tpl-yasmin .yr-venue.is-on::before {
+  opacity: 0;
+}
+
+.tpl-yasmin .yr-venue > * {
+  position: relative;
+}
+
+.tpl-yasmin .yr-venue .reveal {
+  --rd: 1s;
+}
+
+.tpl-yasmin .yr-venue .yr-title.reveal {
+  --rd: 0.8s;
+}
+
+.tpl-yasmin .yr-venue-photo {
+  clip-path: circle(0% at 50% 100%);
+  transition: clip-path 1.6s cubic-bezier(0.3, 0.6, 0.2, 1) 0.3s;
+}
+
+.tpl-yasmin .is-on .yr-venue-photo {
+  clip-path: circle(150% at 50% 100%);
+}
+
+.tpl-yasmin .yr-venue-photo {
+  width: min(74vw, 300px);
+  aspect-ratio: 4 / 5;
+  margin: 0 auto 1.9rem;
+  overflow: hidden;
+  border: 5px solid #fff8ea;
+  border-radius: 999px 999px 10px 10px;
+  box-shadow:
+    0 0 0 1.5px var(--terra),
+    0 18px 30px -18px rgba(58, 36, 24, 0.6);
+}
+
+.tpl-yasmin .yr-venue-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tpl-yasmin .yr-venue-name {
+  margin: 0 0 0.6rem;
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--sea);
+}
+
+.tpl-yasmin .yr-venue-line {
+  max-width: 28rem;
+  margin: 0.25rem auto;
+}
+
+.tpl-yasmin .yr-venue-line b {
+  font-weight: 600;
+  color: var(--terra);
+}
+
+.tpl-yasmin .yr-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+  margin-top: 1.5rem;
+}
+
+.tpl-yasmin .yr-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 1.4rem;
+  border: 1.5px solid var(--terra);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--terra);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.tpl-yasmin .yr-outline:hover {
+  background: var(--terra);
+  color: #fff6e6;
+}
+
+/* ---------- Galereya va to'yona ---------- */
+
+.tpl-yasmin .yr-gallery {
+  --gallery-radius: 6px;
+  --gallery-bg: var(--paper-deep);
+  padding: 4.4rem 1.2rem;
+  text-align: center;
+}
+
+/* 6-sahifa: rasmlar stolga tarqatilgan kartochkalardek uchib tushadi */
+.tpl-yasmin .yr-deal {
+  --dx: -50px;
+  --rot: -9deg;
+  --dd: 0.3s;
+  opacity: 0;
+  transform: translate(var(--dx), 70px) rotate(var(--rot)) scale(0.9);
+  transition:
+    opacity 0.45s ease var(--dd),
+    transform 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.12) var(--dd);
+}
+
+.tpl-yasmin .yr-deal:nth-child(even) {
+  --dx: 50px;
+  --rot: 8deg;
+}
+
+.tpl-yasmin .yr-deal:nth-child(3n) {
+  --rot: -4deg;
+}
+
+.tpl-yasmin .yr-deal:nth-child(2) { --dd: 0.42s; }
+.tpl-yasmin .yr-deal:nth-child(3) { --dd: 0.54s; }
+.tpl-yasmin .yr-deal:nth-child(4) { --dd: 0.66s; }
+.tpl-yasmin .yr-deal:nth-child(5) { --dd: 0.78s; }
+.tpl-yasmin .yr-deal:nth-child(6) { --dd: 0.9s; }
+.tpl-yasmin .yr-deal:nth-child(n + 7) { --dd: 1s; }
+
+.tpl-yasmin .is-on .yr-deal {
+  opacity: 1;
+  transform: none;
+}
+
+.tpl-yasmin .yr-gift {
+  padding: 4.2rem 1.4rem;
+  text-align: center;
+  border-top: 1px solid rgba(58, 36, 24, 0.1);
+}
+
+.tpl-yasmin .yr-gift p {
+  max-width: 26rem;
+  margin: 0 auto;
+}
+
+.tpl-yasmin .yr-gift .yr-gift-number {
+  margin: 1.1rem auto 1.3rem;
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--sea);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Javob va tilak formalari ---------- */
+
+.tpl-yasmin .yr-form {
+  display: grid;
+  gap: 0.8rem;
+  max-width: 380px;
+  margin: 1.5rem auto 0;
+  text-align: left;
+}
+
+.tpl-yasmin .yr-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(58, 36, 24, 0.22);
+  border-radius: 12px;
+  background: #fffaf0;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.tpl-yasmin textarea.yr-input {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.tpl-yasmin .yr-input:focus {
+  outline: 2px solid var(--mustard);
+  outline-offset: 1px;
+}
+
+.tpl-yasmin .yr-choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.tpl-yasmin .yr-choice button {
+  min-height: 48px;
+  padding: 0 0.5rem;
+  border: 1.5px solid rgba(255, 244, 220, 0.5);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--cream-on-sea);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tpl-yasmin .yr-choice button.is-active {
+  border-color: var(--sun);
+  background: var(--sun);
+  color: var(--ink);
+}
+
+.tpl-yasmin .yr-form-row {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+}
+
+.tpl-yasmin .yr-solid {
+  min-height: 50px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--terra);
+  color: #fff6e6;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* 8-sahifa: dengiz suvi pastdan ko'tarilib sahifani to'ldiradi */
+.tpl-yasmin .yr-band.yr-rsvp {
+  isolation: isolate;
+  background: var(--paper);
+}
+
+.tpl-yasmin .yr-rsvp::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--sea);
+  transform-origin: 50% 100%;
+  transform: scaleY(0);
+  transition: transform 1.1s cubic-bezier(0.7, 0, 0.2, 1) 0.1s;
+}
+
+.tpl-yasmin .yr-rsvp.is-on::after {
+  transform: none;
+}
+
+.tpl-yasmin .yr-rsvp::before {
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.8s ease 1s;
+}
+
+.tpl-yasmin .yr-rsvp.is-on::before {
+  transform: none;
+}
+
+.tpl-yasmin .yr-rsvp .reveal {
+  --rd: 1s;
+}
+
+.tpl-yasmin .yr-rsvp .yr-title.reveal {
+  --rd: 0.85s;
+}
+
+.tpl-yasmin .yr-rsvp .yr-solid {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+.tpl-yasmin .yr-solid:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tpl-yasmin .yr-form-error {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #b3261e;
+}
+
+.tpl-yasmin .yr-band .yr-form-error {
+  color: #ffc9b8;
+}
+
+.tpl-yasmin .yr-thanks {
+  margin: 0;
+  font-family: var(--script);
+  font-size: 2.8rem;
+  line-height: 1.2;
+  color: var(--sun);
+}
+
+/* Javob yuborilgach: mehmon kartochkasiga muhr urib qo'yiladi */
+.tpl-yasmin .yr-pass {
+  position: relative;
+  width: min(100%, 320px);
+  margin: 1rem auto 1.3rem;
+  padding: 1rem 6rem 1rem 1.2rem;
+  border-radius: 10px;
+  background: #f7e7bf;
+  color: var(--ink);
+  text-align: left;
+  box-shadow: 0 16px 24px -16px rgba(0, 0, 0, 0.6);
+  animation: yr-thud 0.45s ease 0.36s both;
+}
+
+.tpl-yasmin .yr-pass-label {
+  margin: 0;
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.tpl-yasmin .yr-pass-name {
+  margin: 0.1rem 0 0;
+  font-family: var(--script);
+  font-size: 1.85rem;
+  line-height: 1.15;
+  color: var(--terra);
+  overflow-wrap: anywhere;
+}
+
+.tpl-yasmin .yr-pass-count {
+  margin: 0.2rem 0 0;
+  font-weight: 600;
+}
+
+.tpl-yasmin .yr-pass-stamp {
+  position: absolute;
+  right: 0.9rem;
+  top: 50%;
+  width: 4.9rem;
+  height: 4.9rem;
+  margin-top: -2.45rem;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--terra-deep);
+  border-radius: 50%;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--terra-deep);
+  box-shadow:
+    inset 0 0 0 4px #f7e7bf,
+    inset 0 0 0 5.5px var(--terra-deep);
+  transform: rotate(-14deg);
+  opacity: 0.9;
+  animation: yr-slam 0.5s cubic-bezier(0.3, 0, 0.4, 1) 0.12s both;
+}
+
+.tpl-yasmin .yr-text-link {
+  margin-top: 0.9rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- Tilaklar ---------- */
+
+.tpl-yasmin .yr-wishes {
+  --wish-card-w: 270px;
+  padding: 4.6rem 1.2rem 3.4rem;
+  text-align: center;
+}
+
+/*
+ * 9-sahifa: tilaklar ipga yog'och qisqich bilan ilingan pochta otkritkalari.
+ * Avval ip tortiladi, keyin kartalar birin-ketin yuqoridan tushib ipda
+ * tebranadi va har biriga pochta muhri uriladi. Keyin shamolda sekin chayqaladi.
+ */
+.tpl-yasmin .yr-wishes .wish-track {
+  position: relative;
+  padding: 18px 0.6rem 1.4rem;
+}
+
+.tpl-yasmin .yr-wishes .wish-track::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 8px;
+  height: 1.5px;
+  background: #7a5a44;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.9s cubic-bezier(0.6, 0, 0.3, 1) 0.4s;
+}
+
+.tpl-yasmin .yr-wishes.is-on .wish-track::before {
+  transform: none;
+}
+
+.tpl-yasmin .yr-wishes .wish-slide {
+  --wd: 1.1s;
+  transform-origin: 50% -12px;
+  opacity: 0;
+}
+
+.tpl-yasmin .yr-wishes .wish-slide:nth-child(2) { --wd: 1.3s; --sd: 4.1s; }
+.tpl-yasmin .yr-wishes .wish-slide:nth-child(3) { --wd: 1.5s; --sd: 3.2s; }
+.tpl-yasmin .yr-wishes .wish-slide:nth-child(4) { --wd: 1.7s; --sd: 4.6s; }
+.tpl-yasmin .yr-wishes .wish-slide:nth-child(n + 5) { --wd: 1.85s; --sd: 3.8s; }
+
+.tpl-yasmin .yr-wishes.is-on .wish-slide {
+  opacity: 1;
+  animation:
+    yr-hang 1.15s cubic-bezier(0.3, 0, 0.4, 1) var(--wd) both,
+    yr-swing var(--sd, 3.5s) ease-in-out calc(var(--wd) + 1.15s) infinite alternate;
+}
+
+/* Yog'och qisqich */
+.tpl-yasmin .yr-wishes .wish-item::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: -15px;
+  left: 50%;
+  width: 9px;
+  height: 24px;
+  margin-left: -4.5px;
+  border-radius: 2px;
+  background: #b98552;
+  box-shadow:
+    inset -2px 0 0 rgba(70, 40, 15, 0.25),
+    0 2px 3px rgba(40, 20, 5, 0.25);
+}
+
+/* Aviapochta chizig'i */
+.tpl-yasmin .yr-wishes .wish-item::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 6px;
+  border-radius: 6px 6px 0 0;
+  background: repeating-linear-gradient(-45deg, var(--terra) 0 7px, transparent 7px 12px, var(--sea) 12px 19px, transparent 19px 24px);
+}
+
+/* Marka va muhr */
+.tpl-yasmin .yr-stamp {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.8rem;
+  width: 34px;
+  height: 40px;
+}
+
+.tpl-yasmin .yr-stamp-paper {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(4deg);
+  filter: drop-shadow(0 1px 1px rgba(58, 36, 24, 0.2));
+}
+
+.tpl-yasmin .yr-postmark {
+  position: absolute;
+  top: 10px;
+  right: 6px;
+  width: 78px;
+  height: 34px;
+  opacity: 0.75;
+  transform: rotate(-10deg);
+}
+
+.tpl-yasmin .yr-wishes.is-on .yr-postmark {
+  animation: yr-postmark 0.45s cubic-bezier(0.3, 0, 0.4, 1) calc(var(--wd) + 1s) both;
+}
+
+/* Yuborilgan tilak: kichik otkritka tugmadan pastdagi ipga qarab uchadi */
+.tpl-yasmin .yr-wish-form {
+  position: relative;
+}
+
+.tpl-yasmin .yr-wish-fly {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 8px;
+  width: 54px;
+  height: 36px;
+  margin-left: -27px;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(-45deg, var(--terra) 0 5px, transparent 5px 9px, var(--sea) 9px 14px, transparent 14px 18px) top / 100% 4px no-repeat,
+    var(--paper-light);
+  box-shadow: 0 8px 14px -6px rgba(58, 36, 24, 0.5);
+  pointer-events: none;
+  animation: yr-fly 1.1s cubic-bezier(0.4, 0, 0.6, 1) both;
+}
+
+.tpl-yasmin .wish-item {
+  position: relative;
+  padding: 1.4rem 1.1rem 1.1rem;
+  border: 1px solid rgba(58, 36, 24, 0.12);
+  border-radius: 6px;
+  background: var(--paper-light);
+  color: var(--ink);
+  box-shadow: 0 14px 20px -16px rgba(58, 36, 24, 0.55);
+}
+
+.tpl-yasmin .wish-name {
+  margin: 0.6rem 3rem 0.3rem 0;
+  font-family: var(--script);
+  font-size: 1.6rem;
+  line-height: 1.2;
+  color: var(--terra);
+}
+
+.tpl-yasmin .wish-text {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tpl-yasmin .yr-wish-empty {
+  margin: 1.6rem 0 0;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+/* ---------- Footer: kech tushgan ayvon ---------- */
+
+/* 10-sahifa: quyosh botadi — terrakota osmon tunga aylanadi, keyin chiroqlar yonadi */
+.tpl-yasmin .yr-footer {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  text-align: center;
+  color: var(--cream-on-sea);
+  background-color: #12343a;
+}
+
+/* Shom: terrakota -> olxo'ri -> tungi dengiz. Faqat opacity, shuning uchun sahifa qayta chizilmaydi */
+.tpl-yasmin .yr-footer::before,
+.tpl-yasmin .yr-footer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tpl-yasmin .yr-footer::before {
+  background: #5a3a55;
+  opacity: 0;
+}
+
+.tpl-yasmin .yr-footer::after {
+  background: var(--terra);
+}
+
+.tpl-yasmin .yr-footer > * {
+  position: relative;
+  z-index: 1;
+}
+
+.tpl-yasmin .yr-footer.is-on::before {
+  animation: yr-dusk-mid 1.8s ease 0.15s both;
+}
+
+.tpl-yasmin .yr-footer.is-on::after {
+  animation: yr-dusk 1.1s ease-in 0.15s both;
+}
+
+.tpl-yasmin .yr-footer .reveal {
+  --rd: 1.5s;
+}
+
+.tpl-yasmin .yr-footer .yr-festoon {
+  margin-bottom: auto;
+}
+
+.tpl-yasmin .yr-footer .yr-footer-rail {
+  margin-top: auto;
+}
+
+.tpl-yasmin .yr-festoon {
+  display: block;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto 0.6rem;
+}
+
+/* Lampochkalar chapdan o'ngga birin-ketin yonadi */
+.tpl-yasmin .yr-bulb-glass {
+  fill: #5a5046;
+  transition: fill 0.2s ease calc(1.3s + var(--i) * 0.11s);
+}
+
+.tpl-yasmin .yr-bulb-on {
+  opacity: 0;
+  transition: opacity 0.35s ease calc(1.3s + var(--i) * 0.11s);
+}
+
+/* Yorug' musiqa ritmida o'zgaradi — kechikishsiz, shuning uchun alohida qatlam */
+.tpl-yasmin .yr-bulb-halo {
+  opacity: calc(0.45 + var(--beat, 0) * 0.55);
+}
+
+.tpl-yasmin .yr-footer.is-on .yr-bulb-glass {
+  fill: #ffe7ad;
+}
+
+.tpl-yasmin .yr-footer.is-on .yr-bulb-on {
+  opacity: 1;
+}
+
+.tpl-yasmin .yr-footer.is-on .yr-bulb--flicker {
+  animation: yr-flicker 1.5s linear 3.6s both;
+}
+
+.tpl-yasmin .yr-footer-names {
+  margin: 0;
+  padding: 0 1.2rem;
+  font-family: var(--script);
+  font-size: clamp(2.4rem, 11vw, 3.2rem);
+  line-height: 1.15;
+  color: var(--sun);
+}
+
+.tpl-yasmin .yr-footer-names .yr-names-amp {
+  font-size: 0.55em;
+}
+
+.tpl-yasmin .yr-footer-note {
+  margin: 0.5rem 0 0.2rem;
+  padding: 0 1.2rem;
+  font-style: italic;
+}
+
+.tpl-yasmin .yr-footer-date {
+  margin: 0;
+  padding: 0 1.2rem;
+  letter-spacing: 0.1em;
+  color: rgba(246, 234, 210, 0.7);
+}
+
+.tpl-yasmin .yr-footer-rail {
+  display: block;
+  margin-top: 2.8rem;
+  color: #0b2429;
+  flex: none;
+}
+
+/* ---------- Animatsiyalar ---------- */
+
+@keyframes yr-spin {
+  from {
+    transform: rotate(180deg);
+  }
+  to {
+    transform: rotate(540deg);
+  }
+}
+
+@keyframes yr-rot {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes yr-flap-fall {
+  from {
+    transform: rotateX(0deg);
+  }
+  to {
+    transform: rotateX(-90deg);
+  }
+}
+
+@keyframes yr-flap-rise {
+  from {
+    transform: rotateX(90deg);
+  }
+  to {
+    transform: rotateX(0deg);
+  }
+}
+
+@keyframes yr-eq {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes yr-slam {
+  0% {
+    opacity: 0;
+    transform: scale(2.6) rotate(-34deg);
+  }
+  60% {
+    opacity: 0.95;
+    transform: scale(0.94) rotate(-12deg);
+  }
+  80% {
+    transform: scale(1.03) rotate(-15deg);
+  }
+  100% {
+    opacity: 0.9;
+    transform: scale(1) rotate(-14deg);
+  }
+}
+
+@keyframes yr-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-70vh) rotate(-18deg) scale(1.08);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(0) rotate(2deg) scale(1);
+  }
+  70% {
+    transform: translateY(-16px) rotate(-1.2deg);
+  }
+  84% {
+    transform: translateY(0) rotate(0.5deg);
+  }
+  92% {
+    transform: translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Terrakota → binafsha shafaq → tun (to'g'ridan o'tsa loyqa jigarrang chiqadi) */
+@keyframes yr-dusk {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes yr-dusk-mid {
+  0% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes yr-hang {
+  0% {
+    opacity: 0;
+    transform: translateY(-110%) rotate(-14deg);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(0) rotate(9deg);
+  }
+  62% {
+    transform: rotate(-6deg);
+  }
+  78% {
+    transform: rotate(3.5deg);
+  }
+  90% {
+    transform: rotate(-1.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes yr-swing {
+  from {
+    transform: rotate(-1.4deg);
+  }
+  to {
+    transform: rotate(1.4deg);
+  }
+}
+
+@keyframes yr-postmark {
+  0% {
+    opacity: 0;
+    transform: scale(2.2) rotate(-30deg);
+  }
+  60% {
+    opacity: 0.85;
+    transform: scale(0.95) rotate(-8deg);
+  }
+  100% {
+    opacity: 0.75;
+    transform: scale(1) rotate(-10deg);
+  }
+}
+
+@keyframes yr-fly {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.6) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-40px) scale(1) rotate(-8deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(90px, 230px) scale(0.5) rotate(28deg);
+  }
+}
+
+@keyframes yr-thud {
+  0%,
+  100% {
+    transform: none;
+  }
+  35% {
+    transform: translateY(4px) scale(0.99);
+  }
+  65% {
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes yr-flicker {
+  0%,
+  6%,
+  13%,
+  22%,
+  100% {
+    opacity: 1;
+  }
+  3%,
+  17% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes yr-spinup {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(180deg);
+  }
+}
+
+@keyframes yr-peek {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(var(--s) * 0.035));
+  }
+}
+
+@keyframes yr-dot {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.6);
+    opacity: 0.45;
+  }
+}
+
+@keyframes yr-fall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(110vh) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+@keyframes yr-sway {
+  from {
+    transform: translateX(-14px);
+  }
+  to {
+    transform: translateX(14px);
+  }
+}
+
+@keyframes yr-sun {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(7px);
+  }
+}
+
+@keyframes yr-glint {
+  from {
+    opacity: 0.7;
+    transform: scaleX(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1.06);
+  }
+}
+
+@keyframes yr-boat {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-26px);
+  }
+}
+
+@keyframes yr-birds {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(18px, -8px);
+  }
+}
+
+@keyframes yr-scroll {
+  from {
+    top: -40%;
+  }
+  to {
+    top: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tpl-yasmin .yr-falling {
+    display: none;
+  }
+
+  .tpl-yasmin .yr-intro .yr-record,
+  .tpl-yasmin .yr-intro .yr-record-disc,
+  .tpl-yasmin .yr-music-disc,
+  .tpl-yasmin .yr-sun,
+  .tpl-yasmin .yr-glint,
+  .tpl-yasmin .yr-boat,
+  .tpl-yasmin .yr-birds,
+  .tpl-yasmin .yr-intro-dot,
+  .tpl-yasmin .yr-scroll-line::after {
+    animation: none !important;
+  }
+
+  .tpl-yasmin .yr-player-label,
+  .tpl-yasmin .yr-eq i,
+  .tpl-yasmin .yr-flap-fall,
+  .tpl-yasmin .yr-flap-rise,
+  .tpl-yasmin .yr-pass,
+  .tpl-yasmin .yr-pass-stamp,
+  .tpl-yasmin .yr-bulb--flicker {
+    animation: none !important;
+  }
+
+  .tpl-yasmin .yr-flap-fall,
+  .tpl-yasmin .yr-shutters {
+    display: none;
+  }
+
+  .tpl-yasmin .yr-names > span,
+  .tpl-yasmin .yr-sunrise,
+  .tpl-yasmin .yr-player-arm,
+  .tpl-yasmin .yr-bulb-on,
+  .tpl-yasmin .yr-bulb-glass {
+    clip-path: none;
+    transition: none;
+  }
+
+  .tpl-yasmin .yr-intro.is-fading,
+  .tpl-yasmin .yr-intro.is-fading .yr-stage {
+    transform: none;
+    transition: opacity 0.6s ease;
+  }
+
+  .tpl-yasmin .reveal,
+  .tpl-yasmin .yr-flower-mark,
+  .tpl-yasmin .yr-lead,
+  .tpl-yasmin .yr-lead p,
+  .tpl-yasmin .yr-player-art,
+  .tpl-yasmin .yr-player .yr-tracklist li,
+  .tpl-yasmin .yr-deal,
+  .tpl-yasmin .yr-wishes .wish-slide,
+  .tpl-yasmin .yr-wishes .wish-track::before {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .tpl-yasmin .yr-wishes.is-on .wish-slide,
+  .tpl-yasmin .yr-wishes.is-on .yr-postmark,
+  .tpl-yasmin .yr-wish-fly {
+    animation: none;
+  }
+
+  .tpl-yasmin .yr-venue-photo {
+    clip-path: none;
+    transition: none;
+  }
+
+  .tpl-yasmin .yr-when.is-on .yr-ticket,
+  .tpl-yasmin .yr-when.is-on .yr-ticket-stamp {
+    animation: none;
+  }
+
+  .tpl-yasmin .yr-footer.is-on::before,
+  .tpl-yasmin .yr-footer.is-on::after {
+    animation: none;
+  }
+
+  .tpl-yasmin .yr-footer.is-on::after {
+    opacity: 0;
+  }
+
+  .tpl-yasmin .yr-venue::before,
+  .tpl-yasmin .yr-rsvp::after,
+  .tpl-yasmin .yr-rsvp::before {
+    transition: none;
+  }
+}

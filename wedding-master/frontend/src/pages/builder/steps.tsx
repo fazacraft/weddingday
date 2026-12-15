@@ -213,28 +213,28 @@ export function MediaStep({ data, update }: StepProps) {
             : "Taklifnomada «Fotogalereya» bo'limi bo'lib chiqadi."}
         </p>
       </div>
-      {/* Muqova va to'yxona rasmi faqat «Osmon»ning dizaynida bor */}
+      {/* Muqova faqat «Osmon»ning dizaynida, to'yxona rasmi «Osmon» va «Yasmin»da bor */}
       {data.template === "osmon" && (
-        <>
-          <UploadField
-            kind="image"
-            label="Muqova rasmi"
-            hint="Birinchi ekranning foni — ismlar va sana uning ustida yoziladi. Yuklamasangiz, kelin-kuyov surati ishlatiladi."
-            value={data.coverPhoto}
-            onChange={(coverPhoto) => updatePhoto({ coverPhoto }, "cover")}
-            onActivate={() => focusPreviewSlot("cover")}
-            placement={<PhotoPlacement slot="cover" data={data} />}
-          />
-          <UploadField
-            kind="image"
-            label="To'yxona rasmi"
-            hint="«To'y maskani» bo'limida manzil ustida chiqadi."
-            value={data.venuePhoto}
-            onChange={(venuePhoto) => updatePhoto({ venuePhoto }, "venue")}
-            onActivate={() => focusPreviewSlot("venue")}
-            placement={<PhotoPlacement slot="venue" data={data} />}
-          />
-        </>
+        <UploadField
+          kind="image"
+          label="Muqova rasmi"
+          hint="Birinchi ekranning foni — ismlar va sana uning ustida yoziladi. Yuklamasangiz, kelin-kuyov surati ishlatiladi."
+          value={data.coverPhoto}
+          onChange={(coverPhoto) => updatePhoto({ coverPhoto }, "cover")}
+          onActivate={() => focusPreviewSlot("cover")}
+          placement={<PhotoPlacement slot="cover" data={data} />}
+        />
+      )}
+      {(data.template === "osmon" || data.template === "yasmin") && (
+        <UploadField
+          kind="image"
+          label="To'yxona rasmi"
+          hint="«To'y maskani» bo'limida manzil ustida chiqadi."
+          value={data.venuePhoto}
+          onChange={(venuePhoto) => updatePhoto({ venuePhoto }, "venue")}
+          onActivate={() => focusPreviewSlot("venue")}
+          placement={<PhotoPlacement slot="venue" data={data} />}
+        />
       )}
       <GalleryField
         label="Fotogalereya"

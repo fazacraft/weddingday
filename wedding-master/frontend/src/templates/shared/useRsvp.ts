@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, API_URL } from "../../lib/api";
 import { useInvitation } from "./InvitationContext";
 
@@ -6,6 +6,19 @@ export interface RsvpInput {
   name: string;
   attending: boolean;
   guests: number;
+}
+
+/**
+ * RSVP formasidagi ism: ismli havola (?m=...) bo'lsa mehmon ismi bilan to'ladi.
+ * Ism serverdan sahifa chizilgandan keyin keladi — mehmon o'zi yozmagan bo'lsa,
+ * kelganda qo'yamiz.
+ */
+export function useGuestNameState(guestName: string) {
+  const [name, setName] = useState(guestName);
+  useEffect(() => {
+    if (guestName) setName((current) => (current.trim() ? current : guestName));
+  }, [guestName]);
+  return [name, setName] as const;
 }
 
 /** Mehmonning "kelaman / kela olmayman" javobini yuboradi. */

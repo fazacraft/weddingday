@@ -77,6 +77,23 @@ export const TEMPLATES: Record<TemplateKey, TemplateMeta> = {
     defaultMusic: withBase("/templates/osmon/music.mp3"),
     Component: lazyPage(() => import("./osmon/OsmonTemplate")),
   },
+  yasmin: {
+    key: "yasmin",
+    name: "Yasmin",
+    tagline: "Vinil plastinka, Bayrut yozi va yasmin gullari",
+    description:
+      "Mehmon g'ilofdagi plastinkani bosadi — u patefonga tushadi, igna tegishi bilan musiqa boshlanadi. Uch arkali deraza ortidagi dengiz, chipta ko'rinishidagi sana va plastinka orqasidagi treklar ro'yxatidek to'y dasturi.",
+    palette: ["#f6eddc", "#c2562b", "#24646b"],
+    // Georgette Sayegh — "Ya Nassini"; boshida 0.9 s sukunat: qo'shiq igna plastinkaga tushganda boshlanadi
+    defaultMusic: withBase("/templates/yasmin/music.mp3"),
+    // Namunada rasm qayerga tushishi ko'rinsin: deraza ichida juftlik, pastda maskan va galereya
+    demo: {
+      couplePhoto: "/templates/osmon/couple.jpg",
+      venuePhoto: "/templates/osmon/venue.jpg",
+      gallery: [1, 2, 3, 4].map((n) => `/templates/osmon/gallery-${n}.jpg`),
+    },
+    Component: lazyPage(() => import("./yasmin/YasminTemplate")),
+  },
 };
 
 /** Yangi taklifnoma uchun tanlash mumkin bo'lgan shablonlar (yashirinlarisiz). */

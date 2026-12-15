@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { mediaUrl, PHOTO_WIDTHS } from "../../lib/api";
 import type { PhotoSlot } from "../../lib/previewFocus";
 import { usePreview } from "./PreviewSheet";
@@ -81,6 +81,15 @@ function describe(
     };
   }
 
+  if (slot === "venue" && data.template === "yasmin") {
+    return {
+      title: "«To'y maskani» bo'limi",
+      text: "Manzil ustida, arka shaklidagi ramkada.",
+      note: data.venuePhoto ? undefined : "Yuklanmasa, bu joy ko'rinmaydi",
+      screen: <YasminVenue src={thumb(data.venuePhoto)} venueName={data.venueName} />,
+    };
+  }
+
   if (slot === "venue") {
     return {
       title: osmonTitle("«To'y maskani» bo'limi"),
@@ -126,6 +135,13 @@ function describe(
         title: `${templateName}: ismlar ostida`,
         text: "Karnaylar orasidagi ismlar tagida, hoshiyali rasm bo'lib chiqadi.",
         screen: <AnorHero src={couple} names={names} />,
+      };
+    case "yasmin":
+      return {
+        title: `${templateName}: arkali deraza`,
+        text: "Plastinka qo'yilgach, birinchi ekranda — ismlar ostidagi deraza ichida.",
+        note: couple || data.coverPhoto ? undefined : "Yuklanmasa, derazada dengiz manzarasi chiziladi",
+        screen: <YasminWindow src={couple || thumb(data.coverPhoto)} names={names} />,
       };
     case "atirgul":
     case "kuz":
@@ -271,6 +287,69 @@ function TextLines({ count = 3 }: { count?: number }) {
       {Array.from({ length: count }, (_, i) => (
         <span key={i} className="h-[2px] rounded-full bg-ink/15" style={{ width: `${80 - i * 14}%` }} />
       ))}
+    </div>
+  );
+}
+
+/** "Yasmin": rasm bo'lsa bitta keng arka, bo'lmasa uch arkali deraza (shablondagi ArchWindow'ning kichik nusxasi). */
+const YASMIN_SINGLE_ARCH = "M12 375 V150 A138 138 0 0 1 288 150 V375 Z";
+const YASMIN_ARCHES = [
+  [12, 96],
+  [108, 192],
+  [204, 288],
+].map(([x0, x1]) => {
+  const c = (x0 + x1) / 2;
+  return `M${x0} 375 V150 C${x0} 98 ${c - 22} 58 ${c} 42 C${c + 22} 58 ${x1} 98 ${x1} 150 V375 Z`;
+});
+
+function YasminWindow({ src, names }: { src: string; names: { groom: string; bride: string } }) {
+  const clipId = `yasmin-pp-${useId().replace(/:/g, "")}`;
+  return (
+    <div className="flex h-full flex-col items-center bg-[#f6eddc] px-2 pt-3 text-center">
+      <span className="text-[15px] leading-[1.05] text-[#c2562b]" style={{ fontFamily: "Yellowtail, cursive" }}>
+        {names.groom}
+        <br />& {names.bride}
+      </span>
+      <div className={`mt-2 w-[80%] rounded-t-[40%] ${src ? HIGHLIGHT : ""}`}>
+        <svg viewBox="0 0 300 375" className="block h-auto w-full" aria-hidden="true">
+          <defs>
+            <clipPath id={clipId}>
+              {(src ? [YASMIN_SINGLE_ARCH] : YASMIN_ARCHES).map((d) => (
+                <path key={d} d={d} />
+              ))}
+            </clipPath>
+          </defs>
+          <rect width="300" height="375" fill="#efe0c4" />
+          <g clipPath={`url(#${clipId})`}>
+            {src ? (
+              <image href={src} width="300" height="375" preserveAspectRatio="xMidYMin slice" />
+            ) : (
+              <>
+                <rect width="300" height="236" fill="#f4d5aa" />
+                <circle cx="150" cy="236" r="70" fill="#e0a43a" />
+                <rect y="236" width="300" height="139" fill="#24646b" />
+              </>
+            )}
+          </g>
+          {(src ? [YASMIN_SINGLE_ARCH] : YASMIN_ARCHES).map((d) => (
+            <path key={d} d={d} fill="none" stroke="#c2562b" strokeWidth="3" />
+          ))}
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+function YasminVenue({ src, venueName }: { src: string; venueName: string }) {
+  return (
+    <div className="flex h-full flex-col items-center bg-[#efe0c4] px-2 pt-4 text-center">
+      <div className={`aspect-[4/5] w-[64%] overflow-hidden rounded-t-full rounded-b-md border-2 border-[#fff8ea] ${HIGHLIGHT}`}>
+        {src ? <img src={src} alt="" className="h-full w-full object-cover" /> : <EmptySlot className="h-full w-full border-0" />}
+      </div>
+      <span className="mt-2 text-[11px] italic leading-tight text-[#c2562b]" style={{ fontFamily: "Fraunces, serif" }}>
+        To'y maskani
+      </span>
+      <span className="mt-0.5 max-w-full truncate text-[7px] font-bold text-[#24646b]">{venueName || "To'yxona nomi"}</span>
     </div>
   );
 }

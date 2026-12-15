@@ -31,4 +31,10 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     note: "«Anor» shablonining musiqasi",
     duration: "2:22",
   },
+  {
+    url: "/templates/yasmin/music.mp3",
+    title: "Ya Nassini",
+    note: "Georgette Sayegh · «Yasmin» shablonining musiqasi",
+    duration: "2:17",
+  },
 ];

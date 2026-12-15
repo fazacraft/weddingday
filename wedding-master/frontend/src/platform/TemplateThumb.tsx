@@ -173,6 +173,46 @@ export function TemplateThumb({ template, groom = "Mirodil", bride = "Jasmina", 
     );
   }
 
+  if (template === "yasmin") {
+    // G'ilofdagi plastinka — shablonning kirish ekrani
+    return (
+      <div className={`relative overflow-hidden bg-[#f6eddc] ${className}`}>
+        <div className="absolute left-[7%] top-1/2 aspect-square w-[72%] -translate-y-1/2">
+          <div
+            className="absolute left-[22%] top-[3%] h-[94%] w-[94%] rounded-full shadow-[0_8px_16px_-8px_rgba(30,15,5,0.7)]"
+            style={{ background: "repeating-radial-gradient(circle closest-side, #1d1815 0 1px, #120f0d 1px 2.4px)" }}
+          >
+            <div className="absolute inset-[31%] rounded-full bg-[#c2562b]" />
+          </div>
+          <div className="absolute inset-0 overflow-hidden rounded-[3px] bg-[#24646b] shadow-[0_14px_22px_-12px_rgba(40,20,5,0.75)]">
+            <svg viewBox="0 0 300 300" className="absolute inset-0 h-full w-full" aria-hidden="true">
+              <circle cx="150" cy="176" r="112" fill="#c2562b" />
+              <circle cx="150" cy="176" r="88" fill="#d9772f" />
+              <circle cx="150" cy="176" r="64" fill="#e0a43a" />
+              <circle cx="150" cy="176" r="40" fill="#f2cf76" />
+              <g fill="#24646b">
+                <rect y="140" width="300" height="4" />
+                <rect y="152" width="300" height="6" />
+                <rect y="165" width="300" height="8" />
+                <rect y="176" width="300" height="124" />
+              </g>
+            </svg>
+            <div className="absolute inset-x-0 bottom-[8%] flex flex-col items-center px-2 text-center text-[#fff4dc]">
+              <span style={{ fontFamily: "Yellowtail, cursive" }} className="text-[20px] leading-[1.05]">
+                {groom}
+                <br />
+                <span className="text-[#f2cf76]">&amp;</span> {bride}
+              </span>
+              <span className="mt-1 text-[8px] tracking-[0.3em]" style={{ fontFamily: "Fraunces, serif" }}>
+                {date}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (template === "anor") {
     return (
       <div

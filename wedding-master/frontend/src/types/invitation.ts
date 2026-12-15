@@ -1,4 +1,4 @@
-export type TemplateKey = "bog" | "anor" | "atirgul" | "kuz" | "osmon";
+export type TemplateKey = "bog" | "anor" | "atirgul" | "kuz" | "osmon" | "yasmin";
 
 /** Galereyadagi rasmlar soni chegarasi (backend'dagi GALLERY_MAX bilan bir xil). */
 export const GALLERY_MAX = 6;

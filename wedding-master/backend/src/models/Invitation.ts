@@ -1,7 +1,7 @@
 import { Schema, model, Document, Types } from 'mongoose';
 import { invalidatePublic, invalidateShowcase } from '../services/publicCache';
 
-export const TEMPLATE_KEYS = ['bog', 'anor', 'atirgul', 'kuz', 'osmon'] as const;
+export const TEMPLATE_KEYS = ['bog', 'anor', 'atirgul', 'kuz', 'osmon', 'yasmin'] as const;
 export type TemplateKey = (typeof TEMPLATE_KEYS)[number];
 
 /**
