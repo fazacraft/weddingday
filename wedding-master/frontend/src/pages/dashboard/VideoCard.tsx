@@ -24,7 +24,7 @@ function canShareVideo(): boolean {
 
 /**
  * Video taklifnoma: server ismlar, sana, to'yxona va musiqa bilan 1080×1920
- * MP4 tayyorlaydi (bir daqiqacha). Tayyor bo'lgach — ko'rish, yuklab olish va
+ * MP4 tayyorlaydi (bir necha daqiqa). Tayyor bo'lgach — ko'rish, yuklab olish va
  * telefonda to'g'ridan-to'g'ri ulashish.
  */
 export function VideoCard({ inv }: { inv: OwnedInvitation }) {
@@ -96,7 +96,7 @@ export function VideoCard({ inv }: { inv: OwnedInvitation }) {
     <section className="rounded-3xl border border-ink/10 bg-white p-6">
       <p className="text-sm font-bold text-ink">Video taklifnoma</p>
       <p className="mt-1 text-sm text-ink/55">
-        Ismlar, sana, to'yxona va musiqa bilan 35 soniyalik video. Telegram va Instagram stories'ga, guruhlarga yuborish uchun.
+        Ismlar, sana, to'yxona va musiqa bilan bir daqiqagacha video. Telegram va Instagram stories'ga, guruhlarga yuborish uchun.
       </p>
 
       {error && <div className="mt-4"><Notice>{error}</Notice></div>}
@@ -127,7 +127,7 @@ export function VideoCard({ inv }: { inv: OwnedInvitation }) {
               ? `Navbatda${status.position && status.position > 1 ? ` (${status.position}-o'rin)` : ""}…`
               : `Tayyorlanmoqda… ${Math.round((status.progress ?? 0) * 100)}%`}
           </p>
-          <p className="mt-1 text-xs text-ink/45">Odatda bir daqiqacha vaqt oladi. Sahifani yopsangiz ham tayyorlanishda davom etadi.</p>
+          <p className="mt-1 text-xs text-ink/45">Bir necha daqiqa vaqt oladi. Sahifani yopsangiz ham tayyorlanishda davom etadi.</p>
         </div>
       )}
 

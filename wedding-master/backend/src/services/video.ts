@@ -4,12 +4,15 @@ import fs from 'fs';
 import fsp from 'fs/promises';
 import os from 'os';
 import path from 'path';
-import type { IInvitation } from '../models/Invitation';
+import { publicInvitation, type IInvitation } from '../models/Invitation';
 import { JWT_SECRET } from '../middleware/auth';
 import { localUploadPath } from '../storage';
 import { getTemplateSettings } from './templateSettings';
 import { RENDERER_VERSION, type VideoInput } from '../video/renderer';
 import { resolveAsset, webDir } from '../video/assets';
+import { findChrome } from '../video/chrome';
+import type { SiteInput } from '../video/siteRecorder';
+import { SITE_SCENARIOS } from '../video/siteScenes';
 import type { WorkerJob } from '../video/worker';
 
 /*
@@ -17,6 +20,9 @@ import type { WorkerJob } from '../video/worker';
  * jarayonda tayyorlaydi. 1 GB xotirali serverda bir vaqtda bittadan; qolganlari
  * navbatda. Tayyor video diskda keshlanadi — nomi ma'lumotlardan hisoblanadi,
  * shuning uchun taklifnoma o'zgarmaguncha qayta tayyorlanmaydi.
+ *
+ * Ikki usul: SITE_SCENARIOS'dagi shablonlar haqiqiy sahifadan yozib olinadi
+ * (Chromium, siteRecorder.ts), qolganlari canvas'da chiziladi (renderer.ts).
  */
 
 const VIDEO_DIR =
@@ -24,6 +30,18 @@ const VIDEO_DIR =
   (process.env.UPLOAD_CACHE_DIR ? path.join(path.dirname(process.env.UPLOAD_CACHE_DIR), 'videos') : path.join(os.tmpdir(), 'beluga-videos'));
 const MAX_QUEUE = 8;
 const JOB_TIMEOUT_MS = 8 * 60_000;
+/** Sahifadan yozish sekinroq (har kadr brauzerda chiziladi), xato bo'lsa canvas'ga ham vaqt qoladi */
+const SITE_JOB_TIMEOUT_MS = 25 * 60_000;
+/** Sahifa videosi o'zgarsa oshiriladi (RENDERER_VERSION kabi, lekin faqat SITE_SCENARIOS uchun) */
+const SITE_VERSION = 1;
+const CHROME = findChrome();
+/** Worker saytni shu jarayonning o'zidan ochadi; lokalda frontend Vite'da turadi. */
+const SITE_URL =
+  process.env.VIDEO_SITE_URL ||
+  (process.env.NODE_ENV === 'production'
+    ? `http://127.0.0.1:${process.env.PORT ?? 5000}${(process.env.BASE_PATH ?? '').replace(/\/+$/, '')}`
+    : 'http://localhost:5173');
+
 /** Xato holati shuncha vaqt ko'rsatiladi, keyin "yo'q" bo'lib qoladi (qayta urinish mumkin) */
 const ERROR_TTL_MS = 10 * 60_000;
 
@@ -35,6 +53,7 @@ const DEFAULT_MUSIC: Record<string, string> = {
   kuz: '/leberch-invitation-wedding-375839.mp3',
   osmon: '/templates/osmon/music.mp3',
   registon: '/leberch-invitation-wedding-375839.mp3',
+  yasmin: '/templates/yasmin/music.mp3',
 };
 
 try {
@@ -102,6 +121,24 @@ interface Prepared {
   job: Omit<WorkerJob, 'output' | 'poster'>;
 }
 
+/** Sahifadan yozib olinadigan shablon bo'lsa — sahifa ma'lumoti; aks holda null (canvas). */
+function siteInput(inv: IInvitation, text: SiteInput['text']): SiteInput | null {
+  if (!CHROME || !SITE_SCENARIOS[inv.template]) return null;
+  return {
+    chrome: CHROME,
+    base: SITE_URL,
+    invitation: {
+      ...publicInvitation(inv),
+      status: 'published',
+      // Videoda bosib bo'lmaydigan formalar va karta raqami ko'rsatilmaydi
+      cardNumber: '',
+      cardHolder: '',
+      features: { wishes: false, rsvp: false, gift: false },
+    },
+    text,
+  };
+}
+
 /** Video uchun ma'lumot va kesh nomi (fayllar diskka hali kerak bo'lmasa ham yuklanmaydi). */
 function describe(inv: IInvitation, musicUrl: string) {
   // Osmon'da birinchi ekran — muqova rasmi, boshqalarida juftlik rasmi
@@ -122,9 +159,17 @@ function describe(inv: IInvitation, musicUrl: string) {
     venueLandmark: inv.venueLandmark,
     link: `${siteHost()}/${inv.slug}`,
   };
-  const key = JSON.stringify({ v: RENDERER_VERSION, ...fields, hero: hero || '', venue: inv.venuePhoto || '', music: musicUrl });
+  const site = siteInput(inv, fields);
+  const key = JSON.stringify({
+    v: RENDERER_VERSION,
+    ...fields,
+    hero: hero || '',
+    venue: inv.venuePhoto || '',
+    music: musicUrl,
+    ...(site ? { site: SITE_VERSION, invitation: site.invitation } : {}),
+  });
   const digest = crypto.createHmac('sha256', JWT_SECRET).update(key).digest('hex').slice(0, 20);
-  return { fields, hero, base: `${String(inv._id)}-${digest}` };
+  return { fields, hero, site, base: `${String(inv._id)}-${digest}` };
 }
 
 async function musicFor(inv: IInvitation): Promise<string> {
@@ -135,10 +180,10 @@ async function musicFor(inv: IInvitation): Promise<string> {
 
 async function prepare(inv: IInvitation): Promise<Prepared> {
   const musicUrl = await musicFor(inv);
-  const { fields, hero, base } = describe(inv, musicUrl);
+  const { fields, hero, site, base } = describe(inv, musicUrl);
   const [photo, venuePhoto, music] = await Promise.all([localFile(hero), localFile(inv.venuePhoto), localFile(musicUrl)]);
   const input: VideoInput = { ...fields, photo, venuePhoto };
-  return { base, job: { input, music, web: webDir() } };
+  return { base, job: { input, site, music, web: webDir() } };
 }
 
 const filePath = (base: string, ext: 'mp4' | 'jpg') => path.join(VIDEO_DIR, `${base}.${ext}`);
@@ -249,7 +294,7 @@ function render(job: Job): Promise<void> {
       void fsp.rm(poster, { force: true });
       reject(err);
     };
-    const timer = setTimeout(() => finish(new Error('timeout')), JOB_TIMEOUT_MS);
+    const timer = setTimeout(() => finish(new Error('timeout')), job.job.site ? SITE_JOB_TIMEOUT_MS : JOB_TIMEOUT_MS);
     child.on('message', (msg: { type: string; value?: number; message?: string }) => {
       if (msg.type === 'progress') job.progress = msg.value ?? job.progress;
       else if (msg.type === 'done') finish();

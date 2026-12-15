@@ -22,6 +22,8 @@ WORKDIR /app
 ENV NODE_ENV=production PORT=5050
 # Admin panelda musiqani [A:B] oralig'iga qirqish uchun
 RUN apk add --no-cache ffmpeg
+# Video taklifnomani haqiqiy sahifadan yozish uchun (src/video/siteRecorder); shrift — zaxira belgilar uchun
+RUN apk add --no-cache chromium-headless-shell font-dejavu
 COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules node_modules
 COPY --from=build /app/backend/package.json backend/

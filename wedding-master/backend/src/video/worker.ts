@@ -7,15 +7,19 @@
  * { type: 'done' } | { type: 'error', message }.
  */
 import { spawn, execFile } from 'child_process';
+import fs from 'fs';
 import fsp from 'fs/promises';
 import os from 'os';
 import sharp from 'sharp';
 import { createCanvas } from '@napi-rs/canvas';
 import { createPlan, FPS, H, W, type VideoInput } from './renderer';
 import { createLoader, registerFonts } from './assets';
+import { composeArgs, filmSite, SITE_FPS, type SiteInput } from './siteRecorder';
 
 export interface WorkerJob {
   input: VideoInput;
+  /** Berilsa, video haqiqiy sahifadan yozib olinadi; xato bo'lsa input bo'yicha chiziladi */
+  site: SiteInput | null;
   /** Diskdagi musiqa fayli; null — ovozsiz (jim audio yo'lak) */
   music: string | null;
   web: string;
@@ -45,10 +49,10 @@ function probeDuration(file: string): Promise<number> {
 }
 
 /** Musiqa: boshida yumshoq kirish, oxirida so'nish; qisqa kuy ulanish joyi silliq takrorlanadi. */
-async function audioArgs(music: string | null, duration: number): Promise<{ inputs: string[]; filter: string }> {
+async function audioArgs(music: string | null, duration: number, first = 1): Promise<{ inputs: string[]; filter: string }> {
   const fadeOut = `afade=t=out:st=${(duration - 3).toFixed(2)}:d=3`;
   if (!music) {
-    return { inputs: ['-f', 'lavfi', '-t', duration.toFixed(2), '-i', 'anullsrc=r=44100:cl=stereo'], filter: '[1:a]anull[a]' };
+    return { inputs: ['-f', 'lavfi', '-t', duration.toFixed(2), '-i', 'anullsrc=r=44100:cl=stereo'], filter: `[${first}:a]anull[a]` };
   }
   const len = await probeDuration(music);
   const XF = 2.5;
@@ -57,17 +61,17 @@ async function audioArgs(music: string | null, duration: number): Promise<{ inpu
     const loop = len > 0 && len < duration ? ['-stream_loop', '-1'] : [];
     return {
       inputs: [...loop, '-i', music],
-      filter: `[1:a]atrim=0:${duration.toFixed(2)},asetpts=PTS-STARTPTS,aresample=44100,afade=t=in:st=0:d=0.6,${fadeOut}[a]`,
+      filter: `[${first}:a]atrim=0:${duration.toFixed(2)},asetpts=PTS-STARTPTS,aresample=44100,afade=t=in:st=0:d=0.6,${fadeOut}[a]`,
     };
   }
   const copies = Math.min(8, Math.max(2, Math.ceil((duration + 0.5 - XF) / (len - XF))));
   const inputs: string[] = [];
   for (let i = 0; i < copies; i++) inputs.push('-i', music);
   let chain = '';
-  let prev = '[1:a]';
+  let prev = `[${first}:a]`;
   for (let i = 1; i < copies; i++) {
     const out = `[x${i}]`;
-    chain += `${prev}[${i + 1}:a]acrossfade=d=${XF}${out};`;
+    chain += `${prev}[${i + first}:a]acrossfade=d=${XF}${out};`;
     prev = out;
   }
   return {
@@ -76,7 +80,69 @@ async function audioArgs(music: string | null, duration: number): Promise<{ inpu
   };
 }
 
+const VIDEO_COLORS = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'];
+// 1 GB xotirali server: oldinga qarash va B-kadrlar qisqa — ffmpeg ~240 MB o'rniga ~145 MB
+// (o'lchangan; fayl hajmi deyarli o'zgarmaydi, sahnalar asosan sokin)
+const LOW_MEMORY = ['-threads', '2', '-filter_threads', '1', '-x264-params', 'rc-lookahead=3:bframes=1:ref=1:sliced-threads=1'];
+
+function ffmpeg(args: string[], onTime?: (seconds: number) => void): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const ff = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], { stdio: ['ignore', 'pipe', 'pipe'] });
+    let stderr = '';
+    ff.stdout.on('data', (d: Buffer) => {
+      const us = /out_time_us=(\d+)/.exec(d.toString());
+      if (us) onTime?.(Number(us[1]) / 1e6);
+    });
+    ff.stderr.on('data', (d: Buffer) => {
+      stderr = (stderr + d.toString()).slice(-2000);
+    });
+    ff.on('error', reject);
+    ff.on('close', (code) => (code === 0 ? resolve() : reject(new Error(`ffmpeg ${code}: ${stderr.trim() || 'xato'}`))));
+  });
+}
+
+/** Taklifnomaning o'z sahifasidan video (siteRecorder). */
+async function runSite(job: WorkerJob, site: SiteInput): Promise<void> {
+  // Vaqtning ~80 foizi kadr olishga, qolgani yig'ishga ketadi
+  const film = await filmSite(site, (value) => send({ type: 'progress', value: value * 0.8 }));
+  try {
+    const { inputs, filter } = composeArgs(film);
+    const audio = await audioArgs(job.music, film.duration - film.musicAt, 4);
+    const delay = Math.round(film.musicAt * 1000);
+    await ffmpeg(
+      [
+        '-progress', 'pipe:1',
+        ...inputs, ...audio.inputs,
+        '-filter_complex', `${filter};${audio.filter.replace(/\[a\]$/, '[m]')};[m]adelay=${delay}:all=1[a]`,
+        '-map', '[v]', '-map', '[a]', '-r', String(SITE_FPS),
+        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-profile:v', 'high', '-level:v', '4.2',
+        ...VIDEO_COLORS, ...LOW_MEMORY,
+        '-c:a', 'aac', '-b:a', '160k', '-ac', '2',
+        '-t', film.duration.toFixed(2), '-movflags', '+faststart', '-f', 'mp4', job.output,
+      ],
+      (seconds) => void send({ type: 'progress', value: 0.8 + 0.19 * Math.min(1, seconds / film.duration) })
+    );
+    await ffmpeg([
+      '-ss', film.posterAt.toFixed(2), '-i', job.output, '-frames:v', '1', '-vf', `scale=${W / 2}:${H / 2}`, '-q:v', '3', '-f', 'mjpeg', job.poster,
+    ]);
+  } finally {
+    await fsp.rm(film.dir, { recursive: true, force: true });
+  }
+}
+
 async function run(job: WorkerJob): Promise<void> {
+  if (job.site) {
+    try {
+      return await runSite(job, job.site);
+    } catch (err) {
+      console.error("Sahifadan video olinmadi, eski usulda chiziladi:", (err as Error).message);
+    }
+  }
+  await drawVideo(job);
+}
+
+/** Canvas'da chizilgan video: brauzerda yozilmaydigan shablonlar va zaxira yo'l. */
+async function drawVideo(job: WorkerJob): Promise<void> {
   // Rasmlar bir marta tayyorlanadi — libvips keshi kerak emas
   sharp.cache(false);
   sharp.concurrency(1);
@@ -93,10 +159,8 @@ async function run(job: WorkerJob): Promise<void> {
     '-filter_complex', `[0:v]scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v];${audio.filter}`,
     '-map', '[v]', '-map', '[a]',
     '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-profile:v', 'high', '-level:v', '4.2',
-    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
-    // 1 GB xotirali server: oldinga qarash va B-kadrlar qisqa — ffmpeg ~240 MB o'rniga ~145 MB
-    // (o'lchangan; fayl hajmi deyarli o'zgarmaydi, sahnalar asosan sokin)
-    '-threads', '2', '-filter_threads', '1', '-x264-params', 'rc-lookahead=3:bframes=1:ref=1:sliced-threads=1',
+    ...VIDEO_COLORS,
+    ...LOW_MEMORY,
     '-c:a', 'aac', '-b:a', '160k', '-ac', '2',
     '-t', plan.duration.toFixed(2),
     '-movflags', '+faststart',
@@ -157,6 +221,14 @@ if (require.main === module) {
     os.setPriority(15);
   } catch {
     /* e'tiborsiz */
+  }
+  // Xotira tugasa yadro saytni emas, shu jarayonni (va uning Chromium/ffmpeg'ini) to'xtatsin
+  if (process.platform === 'linux') {
+    try {
+      fs.writeFileSync('/proc/self/oom_score_adj', '800');
+    } catch {
+      /* e'tiborsiz */
+    }
   }
   process.once('message', (job: WorkerJob) => {
     run(job)
