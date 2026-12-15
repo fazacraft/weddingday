@@ -2,6 +2,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useInvitation } from "../../shared/InvitationContext";
 import { useLang } from "../../../context/LanguageContext";
 import { withBase } from "../../../lib/base";
+import { nameLength } from "../nameLength";
 
 /* ── Water-drop reveal positions ───────────────────────────────────── */
 const DROPS = [
@@ -279,7 +280,8 @@ export function HeroSection() {
         className="absolute left-10 right-0 bottom-0 z-[20] flex justify-center items-end pointer-events-none select-none"
         style={{ y: coupleY }}
       >
-        <div className="relative w-fit">
+        {/* --len: uzun ism telefonda ekrandan chiqib ketmasligi uchun shriftni kichraytiradi */}
+        <div className="relative w-fit" style={nameLength(wedding)}>
           <h1 className="sr-only">
             {t(wedding.groomName)} & {t(wedding.brideName)}
           </h1>
@@ -295,13 +297,13 @@ export function HeroSection() {
             transition={{ duration: 1, ease: "easeOut", delay: 0.2 }}
           />
 
-          {/* Kuyov ismi */}
+          {/* Kuyov ismi — baland tor ekranda chap chetdan chiqib ketmaydi */}
           <motion.span
             aria-hidden="true"
             className="absolute
                        top-4 sm:top-[8%] md:top-[11%] lg:top-[13%]
-                       -left-[22%] sm:left-auto sm:right-[105%]
-                       font-script text-4xl sm:text-6xl md:text-8xl lg:text-9xl
+                       left-[max(-22%,calc(50%-50vw-8px))] sm:left-auto sm:right-[105%]
+                       font-script text-[min(2.25rem,calc(70vw/var(--len)))] sm:text-6xl md:text-8xl lg:text-9xl
                        text-forest leading-none whitespace-nowrap
                        [text-shadow:0_0_24px_rgba(255,255,255,1),0_0_12px_rgba(255,255,255,1),0_2px_6px_rgba(255,255,255,0.9)]"
             initial={{ opacity: 0, x: -50 }}
@@ -317,7 +319,7 @@ export function HeroSection() {
             className="absolute
                        top-[33%] sm:top-[35%] md:top-[28%]
                        left-[64%] sm:left-[60%] md:left-[64%] lg:left-[70%]
-                       font-script text-4xl sm:text-6xl md:text-8xl lg:text-9xl
+                       font-script text-[min(2.25rem,calc(70vw/var(--len)))] sm:text-6xl md:text-8xl lg:text-9xl
                        text-forest leading-none whitespace-nowrap
                        [text-shadow:0_0_24px_rgba(255,255,255,1),0_0_12px_rgba(255,255,255,1),0_2px_6px_rgba(255,255,255,0.9)] -z-10"
             initial={{ opacity: 0, x: 50 }}

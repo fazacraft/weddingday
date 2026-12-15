@@ -104,10 +104,10 @@ function ffmpeg(args: string[], onTime?: (seconds: number) => void): Promise<voi
 /** Taklifnomaning o'z sahifasidan video (siteRecorder). */
 async function runSite(job: WorkerJob, site: SiteInput): Promise<void> {
   // Vaqtning ~80 foizi kadr olishga, qolgani yig'ishga ketadi
-  const film = await filmSite(site, (value) => send({ type: 'progress', value: value * 0.8 }));
+  const film = await filmSite(site, job.web, (value) => send({ type: 'progress', value: value * 0.8 }));
   try {
-    const { inputs, filter } = composeArgs(film);
-    const audio = await audioArgs(job.music, film.duration - film.musicAt, 4);
+    const { inputs, filter, music } = composeArgs(film);
+    const audio = await audioArgs(job.music, film.duration - film.musicAt, music);
     const delay = Math.round(film.musicAt * 1000);
     await ffmpeg(
       [
@@ -141,7 +141,7 @@ async function run(job: WorkerJob): Promise<void> {
   await drawVideo(job);
 }
 
-/** Canvas'da chizilgan video: brauzerda yozilmaydigan shablonlar va zaxira yo'l. */
+/** Canvas'da chizilgan video: brauzer yo'q yoki sahifadan yozish xato bergandagi zaxira yo'l. */
 async function drawVideo(job: WorkerJob): Promise<void> {
   // Rasmlar bir marta tayyorlanadi — libvips keshi kerak emas
   sharp.cache(false);

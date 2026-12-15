@@ -12,7 +12,6 @@ import { RENDERER_VERSION, type VideoInput } from '../video/renderer';
 import { resolveAsset, webDir } from '../video/assets';
 import { findChrome } from '../video/chrome';
 import type { SiteInput } from '../video/siteRecorder';
-import { SITE_SCENARIOS } from '../video/siteScenes';
 import type { WorkerJob } from '../video/worker';
 
 /*
@@ -21,8 +20,9 @@ import type { WorkerJob } from '../video/worker';
  * navbatda. Tayyor video diskda keshlanadi — nomi ma'lumotlardan hisoblanadi,
  * shuning uchun taklifnoma o'zgarmaguncha qayta tayyorlanmaydi.
  *
- * Ikki usul: SITE_SCENARIOS'dagi shablonlar haqiqiy sahifadan yozib olinadi
- * (Chromium, siteRecorder.ts), qolganlari canvas'da chiziladi (renderer.ts).
+ * Har bir shablon o'zining haqiqiy sahifasidan yozib olinadi (Chromium,
+ * siteRecorder.ts; ko'rinishi siteScenes.ts'da). Chromium bo'lmasa yoki yozish
+ * xato bersa, video canvas'da chiziladi (renderer.ts).
  */
 
 const VIDEO_DIR =
@@ -32,8 +32,8 @@ const MAX_QUEUE = 8;
 const JOB_TIMEOUT_MS = 8 * 60_000;
 /** Sahifadan yozish sekinroq (har kadr brauzerda chiziladi), xato bo'lsa canvas'ga ham vaqt qoladi */
 const SITE_JOB_TIMEOUT_MS = 25 * 60_000;
-/** Sahifa videosi o'zgarsa oshiriladi (RENDERER_VERSION kabi, lekin faqat SITE_SCENARIOS uchun) */
-const SITE_VERSION = 1;
+/** Sahifadan yoziladigan video ko'rinishi o'zgarsa oshiriladi (canvas uchun — RENDERER_VERSION) */
+const SITE_VERSION = 2;
 const CHROME = findChrome();
 /** Worker saytni shu jarayonning o'zidan ochadi; lokalda frontend Vite'da turadi. */
 const SITE_URL =
@@ -121,9 +121,9 @@ interface Prepared {
   job: Omit<WorkerJob, 'output' | 'poster'>;
 }
 
-/** Sahifadan yozib olinadigan shablon bo'lsa — sahifa ma'lumoti; aks holda null (canvas). */
+/** Sahifadan yozish uchun ma'lumot; brauzer o'rnatilmagan bo'lsa null (canvas). */
 function siteInput(inv: IInvitation, text: SiteInput['text']): SiteInput | null {
-  if (!CHROME || !SITE_SCENARIOS[inv.template]) return null;
+  if (!CHROME) return null;
   return {
     chrome: CHROME,
     base: SITE_URL,

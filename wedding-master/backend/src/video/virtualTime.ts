@@ -91,6 +91,8 @@ export const VIRTUAL_TIME = `(() => {
         continue;
       }
       if (s.done || pausedByCss(a)) continue;
+      // framer-motion animatsiyani keyinroq o'zi yurgizib yuborishi mumkin
+      if (a.playState !== 'paused') a.pause();
       s.t += ms;
       const end = a.effect ? a.effect.getComputedTiming().endTime : 0;
       if (Number.isFinite(end) && s.t >= end) {

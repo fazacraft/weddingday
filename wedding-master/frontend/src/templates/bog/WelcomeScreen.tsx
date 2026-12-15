@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { useInvitation } from '../shared/InvitationContext';
 import { useLang } from '../../context/LanguageContext';
 import { LanguageToggle } from './LanguageToggle';
+import { nameLength } from './nameLength';
 
 const UZ_MONTHS = [
   'Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun',
@@ -142,8 +143,9 @@ export function WelcomeScreen({ onEnter }: Props) {
       {/* Couple names */}
       <motion.h1
         className="w-full max-w-lg flex items-center justify-center
-                   font-script text-5xl sm:text-6xl md:text-7xl text-forest leading-none
+                   font-script text-[min(3rem,calc(80vw/var(--len)))] sm:text-6xl md:text-7xl text-forest leading-none
                    [text-shadow:0_0_32px_rgba(255,255,255,0.9),0_0_16px_rgba(255,255,255,0.8)]"
+        style={nameLength(wedding)}
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, ease: 'easeOut', delay: 0.25 }}
@@ -189,6 +191,7 @@ export function WelcomeScreen({ onEnter }: Props) {
       >
         <motion.button
           onClick={onEnter}
+          data-video-open
           className="relative group flex items-center gap-3 px-10 py-4
                      bg-forest text-cream font-formal text-lg sm:text-xl tracking-widest
                      rounded-full border border-forest
